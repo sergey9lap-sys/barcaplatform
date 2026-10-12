@@ -38,6 +38,12 @@ import type {
   TransferRumor,
 } from "@/types/database";
 
+function sortMatchesByKickoff(matches: Match[]) {
+  return [...matches].sort(
+    (left, right) => new Date(left.kickoff_at).getTime() - new Date(right.kickoff_at).getTime(),
+  );
+}
+
 function mergeSeasonStats(
   rankedStats: SeasonPlayerStat[],
   manualStats: ManualPlayerSeasonStat[],
@@ -191,7 +197,9 @@ export async function getUpcomingMatches(limit?: number) {
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     const now = Date.now();
-    const matches = mockMatches.filter((match) => match.status === "upcoming" && new Date(match.kickoff_at).getTime() >= now);
+    const matches = sortMatchesByKickoff(
+      mockMatches.filter((match) => match.status === "upcoming" && new Date(match.kickoff_at).getTime() >= now),
+    );
     return limit ? matches.slice(0, limit) : matches;
   }
 
@@ -211,7 +219,9 @@ export async function getUpcomingMatches(limit?: number) {
 
   if (!matches.length) {
     const now = Date.now();
-    const fallbackMatches = mockMatches.filter((match) => match.status === "upcoming" && new Date(match.kickoff_at).getTime() >= now);
+    const fallbackMatches = sortMatchesByKickoff(
+      mockMatches.filter((match) => match.status === "upcoming" && new Date(match.kickoff_at).getTime() >= now),
+    );
     return limit ? fallbackMatches.slice(0, limit) : fallbackMatches;
   }
 
@@ -222,7 +232,7 @@ export async function getAllMatches() {
   noStore();
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    return mockMatches;
+    return sortMatchesByKickoff(mockMatches);
   }
 
   const { data } = await supabase
@@ -232,7 +242,7 @@ export async function getAllMatches() {
     ;
 
   const matches = ((data as Match[] | null) ?? []).filter((match) => new Date(match.kickoff_at) >= new Date("2026-08-01T00:00:00.000Z"));
-  return matches.length ? matches : mockMatches;
+  return matches.length ? matches : sortMatchesByKickoff(mockMatches);
 }
 
 export async function getChallenges(includeUnpublished = false) {

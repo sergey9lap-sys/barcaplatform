@@ -53,7 +53,11 @@ const matchIds = [
   "26000000-0000-4000-8000-000000000013",
   "26000000-0000-4000-8000-000000000014",
   "26000000-0000-4000-8000-000000000015",
-] as const;
+  ...Array.from(
+    { length: 31 },
+    (_, index) => `26100000-0000-4000-8000-${String(index + 8).padStart(12, "0")}`,
+  ),
+];
 
 export const mockMatchPlayers: MatchPlayer[] = matchIds.flatMap((matchId, matchIndex) =>
   currentSquad.map((player, playerIndex) => ({

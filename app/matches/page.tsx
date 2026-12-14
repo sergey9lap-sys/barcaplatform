@@ -1,9 +1,11 @@
 import { MatchCard } from "@/components/matches/match-card";
+import { isTelegramMode } from "@/lib/telegram/mode";
 import { Card, CardContent } from "@/components/ui/card";
 import { SECTION_BACKGROUNDS, createPhotoPanelStyle } from "@/lib/backgrounds";
 import { getAllMatches } from "@/lib/data";
 
 export default async function MatchesPage() {
+  if (isTelegramMode()) return null;
   const matches = await getAllMatches();
 
   return (

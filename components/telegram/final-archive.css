@@ -1,0 +1,29 @@
+.bv-final-print{display:grid;gap:10px;min-width:0}
+.bv-final-print figure{margin:0;background:#10182b;padding:5px;border:1px solid #b98d4d;border-radius:5px}
+.bv-final-print img{display:block;width:100%;height:auto;object-fit:contain;max-height:36vh}
+.bv-final-print figcaption{padding:7px;color:#ebd5b1;font:12px/1.4 system-ui}
+.bv-final-print h3{margin:0;color:#f9dfb5;font:700 21px/1.16 'BV Collection',Georgia,serif}
+.bv-final-print .bv-final-options{display:flex;gap:6px;flex-wrap:wrap}
+.bv-final-print .bv-final-options button{flex:auto;font:600 13px/1.3 system-ui;padding:7px}
+.bv-final-print .bv-final-options button[data-right=true]{background:#17413f;color:#f9efdc;border-color:#9ab79a}
+.bv-final-print button[aria-pressed=true][data-right=false]{background:#6d1f30}
+.bv-final-print p{margin:0;color:#f1e4cd;font-size:14px}
+.bv-final-print a{color:#ebc684;font-size:13px}
+.bv-hall .hall-extras{display:flex;gap:6px;flex-wrap:wrap}
+.bv-hall .hall-extras button{font-size:12px;min-height:36px;padding-inline:6px;flex:auto}
+.bv-hall .hall-veil[data-kind=archive]{justify-content:center;background:#070e20bc}
+.bv-hall .hall-veil[data-kind=archive] article{max-height:98%;padding:21px 17px}
+.bv-hall .hall-veil[data-kind=archive] small{padding-right:44px;display:block}
+.bv-hall .hall-veil[data-kind=archive] .hall-x{top:-7px}
+.bv-hall .hall-veil[data-kind=archive] .hall-dismiss{margin-bottom:-4px}
+.bv-path.bv-shelf{display:grid;gap:13px;min-width:0}
+.bv-shelf .bv-cup-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px 0 0;border-bottom:4px solid #91613d;box-shadow:0 6px 0 #26172a}
+.bv-shelf .bv-cup-row button{display:flex;position:relative;flex-direction:column;align-items:center;gap:5px;min-width:0;border-radius:18px 18px 0 0;padding:13px 1px 8px;font:700 clamp(12px,3.6vw,17px) Georgia;color:#eed3a6}
+.bv-cup-row button svg:last-of-type{color:#98a6bb}
+.bv-cup-row button[data-visited=true] svg:last-of-type{color:#ffc65d;filter:drop-shadow(0 0 5px #ebaa4e60)}
+.bv-cup-row button[aria-pressed=true]{background:#72213a;border-color:#f7cc82}
+.bv-cup-row button svg:first-child:not(:last-child){position:absolute;right:2px;top:1px}
+.bv-shelf .bv-poll{display:grid;align-items:center;grid-template-columns:45px 1fr auto;gap:9px;margin-top:8px;font-size:13px}
+.bv-shelf .bv-poll progress{min-width:0;width:100%;accent-color:#d8af69}
+.bv-shelf .bv-final-print{min-width:0}
+.bv-shelf .bv-final-print img{width:100%;max-width:100%;border-radius:0}

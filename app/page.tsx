@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isTelegramMode } from "@/lib/telegram/mode";
 import { ArrowRight, CalendarDays, ShieldCheck, UsersRound } from "lucide-react";
 
 import { NextMatchCountdown } from "@/components/home/next-match-countdown";
@@ -31,6 +32,7 @@ import { formatMatchDate } from "@/lib/format";
 import { SectionArtwork, SectionArtworkBanner, type SectionArtworkId } from "@/components/visuals/section-artwork";
 
 export default async function HomePage() {
+  if (isTelegramMode()) return null;
   const { configured } = getSupabaseEnv();
   const [profile, user, matches, allMatches, leaderboard, rumors, seasonPlayerStats, academyPlayers, analyticsPlayers] = await Promise.all([
     getCurrentProfile(),

@@ -1,3 +1,7 @@
+import seasonMedia from './season-media.json';
+import {assetPath} from './asset-path';
+import optimizedMedia from './media-optimized.json';
+import lineupMedia from './lineup-media.json';
 function playerAsset(fileName: string) {
   return encodeURI(`/players/${fileName}`);
 }
@@ -52,18 +56,24 @@ const PLAYER_AVATARS: Record<string, string> = {
   "Ханси Флик": playerAsset("hansi-flick-2026.jpg"),
 };
 
-const BARCA_CLEAN_BADGE_PATH = "/club/pngwing.com.png";
+const BARCA_CLEAN_BADGE_PATH = assetPath("/club/pngwing.com.png");
 
 const TEAM_BADGES: Record<string, string> = {
   "Барселона": BARCA_CLEAN_BADGE_PATH,
 };
 
 export function getPlayerAvatarPath(playerName: string, avatarUrl?: string | null) {
-  return avatarUrl || PLAYER_AVATARS[playerName] || null;
+  const portrait=(lineupMedia.players as Record<string,string>)[playerName];
+  if(portrait&&(!avatarUrl||/^\/(?:barca\/)?(?:players|la-masia|season-2026|optimized)\//.test(avatarUrl)))return assetPath(portrait);
+  const seasonal=(seasonMedia.players as Record<string,string>)[playerName];
+  if(seasonal&&(!avatarUrl||avatarUrl===PLAYER_AVATARS[playerName]||/^\/(players|la-masia)\//.test(avatarUrl)))return assetPath(seasonal);
+  const path=avatarUrl || PLAYER_AVATARS[playerName] || null;
+  return path?assetPath((optimizedMedia as Record<string,string>)[path]||path):null;
 }
 
 export function getTeamBadgePath(teamName: string, badgeUrl?: string | null) {
-  return badgeUrl || TEAM_BADGES[teamName] || null;
+  const path=badgeUrl || TEAM_BADGES[teamName] || null;
+  return path?assetPath(path):null;
 }
 
 export const BARCA_BADGE_PATH: string | null = BARCA_CLEAN_BADGE_PATH;

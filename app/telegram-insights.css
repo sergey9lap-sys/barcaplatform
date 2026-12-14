@@ -1,0 +1,70 @@
+.bv-workbench{padding:22px 0;border-top:1px solid #465879;color:#f4f5fc;min-width:0}.bv-workbench>summary{font-size:18px;font-weight:650;cursor:pointer;line-height:1.5;padding:12px 0}.bv-workbench nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.bv-workbench button,.bv-workbench select,.bv-workbench input,.bv-workbench textarea{min-height:44px;border:1px solid #b14d71;background:#0c1930;color:#f4f5fc;border-radius:12px;padding:10px 12px;font-size:16px;max-width:100%}.bv-workbench button{cursor:pointer}.bv-workbench button[aria-pressed=true]{border-color:#efb0c3;background:#452139}.bv-workbench .bv-primary{background:#a41446}.bv-workbench button:disabled{opacity:.5;cursor:default}.bv-workbench :focus-visible{outline:3px solid #ffd86e;outline-offset:3px}.bv-workbench label{display:grid;gap:8px;margin:14px 0}.bv-workbench h2{font-size:24px;line-height:1.25;margin:20px 0 12px}.bv-workbench h3{font-size:18px;margin:24px 0 12px}.bv-workbench p{line-height:1.6;margin:12px 0}.bv-workbench a{color:#f2c953;text-underline-offset:4px}.bv-workbench small,.bv-insight-note{color:#c1cbe0;font-size:13px;line-height:1.5}.bv-compare-head,.bv-form-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.bv-compare-head label{align-content:start}.bv-compare-head img{width:76px;height:76px;object-fit:contain}.bv-comparison-row{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(2,minmax(0,1fr));gap:12px;padding:14px 0;border-bottom:1px solid #344664;align-items:center;font-variant-numeric:tabular-nums}.bv-comparison-row small{display:block;margin-top:4px}.bv-compare details{padding:12px 0;border-bottom:1px solid #344664}.bv-compare details summary{cursor:pointer;line-height:1.6}.bv-grade-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 0;border-bottom:1px solid #344664}.bv-grade-compare>strong,.bv-grade-compare>small{grid-column:1/-1}.bv-insight-stats{display:grid;gap:0}.bv-insight-stats>div{display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid #344664;padding:16px 0}.bv-insight-stats dd{font-weight:700;white-space:nowrap;margin:0}.bv-score-step{display:flex;justify-content:space-between;gap:16px;padding:8px 0;animation:bv-score-reveal .2s ease-out}.bv-result-number{font-size:24px;font-weight:700}.bv-academy-profile{padding:20px 0}.bv-academy-profile>img{width:100%;max-height:320px;object-fit:contain}.bv-academy-profile dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.bv-academy-profile dd{margin:6px 0;color:#fff}.bv-academy-profile dt{color:#c1cbe0;font-size:13px}.bv-academy-timeline{padding-left:22px}.bv-academy-timeline li{padding:0 0 18px 5px;line-height:1.55}.bv-transfer-field{display:grid;gap:24px;background:#102c2a;border:1px solid #55766e;padding:24px 12px;border-radius:12px}.bv-transfer-line{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.bv-transfer-line>span{flex:0 1 100px;max-width:120px;text-align:center;font-size:13px;line-height:1.4}.bv-transfer-line img{width:48px;height:48px;object-fit:contain;margin:0 auto 6px}.bv-plan-table{width:100%;border-collapse:collapse;font-size:14px}.bv-plan-table th,.bv-plan-table td{padding:14px 8px;text-align:left;border-bottom:1px solid #465879;overflow-wrap:anywhere}.bv-plan-table caption{text-align:left;margin:20px 0;font-weight:700}.bv-shortcuts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.bv-shortcuts>a{padding:12px;border:1px solid #b14d71;border-radius:12px;color:#f4f5fc}.bv-issue-page{min-height:380px;transition:opacity .2s}.bv-rotation-days{display:flex;gap:8px;flex-wrap:wrap}.bv-rotation-days>button{flex:1 1 140px}.bv-rotation-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bv-rotation-roster label{font-size:14px}.bv-rotation-roster small{display:block}@keyframes bv-score-reveal{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}@media(max-width:540px){.bv-form-columns{grid-template-columns:1fr}.bv-compare-head{gap:10px}.bv-compare-head select{font-size:14px;width:100%;padding:10px 6px}.bv-comparison-row{grid-template-columns:minmax(90px,1.1fr) repeat(2,minmax(0,1fr));gap:8px;font-size:14px}.bv-plan-table{font-size:12px}.bv-plan-table th,.bv-plan-table td{padding:12px 4px}.bv-workbench h2{font-size:22px}}@media(prefers-reduced-motion:reduce){.bv-workbench *,.bv-issue-page{animation:none!important;transition:none!important}}
+
+.bv-insight-stats dd{white-space:normal;text-align:right;overflow-wrap:anywhere}.bv-issue-page{min-height:280px}.bv-issue-page p{color:#18212e}.bv-dossier-brief{padding:24px 0;border-block:1px solid #465879;margin:20px 0}.bv-dossier-brief p,.bv-dossier-brief li{line-height:1.6;margin-block:12px}.bv-dossier-brief small{color:#c1cbe0}.bv-dossier-brief ul{padding-left:22px}.bv-workbench fieldset{min-width:0;margin:20px 0;padding:16px;border:1px solid #465879;border-radius:12px}
+
+/* Fixed football lines: shrinking a cell must not invent another tactical row. */
+.bv-transfer-line{display:grid;gap:6px;align-items:start}.bv-transfer-line>span{width:100%;max-width:none;min-width:0;font-size:12px;overflow-wrap:anywhere}.bv-transfer-line img{max-width:100%;height:48px}.bv-transfer-field{padding-inline:8px}
+.bv-workbench button.bv-primary,.bv-rotation>.bv-club-actions>button:first-child,.bv-transfer-plan>.bv-club-actions>button:first-child{background:#75293c;border-color:#75293c;color:#fff;min-height:50px;min-width:240px;padding:12px 20px;border-radius:14px;font-size:16px;font-weight:650}
+.bv-workbench button.bv-action-secondary,.bv-club button.bv-action-secondary{min-height:50px;min-width:240px;padding:12px 20px;border-radius:14px;border-color:#75293c;background:#0c1930;color:#fff;font-size:16px;font-weight:650}
+@media(max-width:540px){.bv-workbench button.bv-primary,.bv-rotation>.bv-club-actions>button:first-child,.bv-transfer-plan>.bv-club-actions>button:first-child,.bv-workbench button.bv-action-secondary,.bv-club button.bv-action-secondary{width:100%;min-width:0}}
+@media(max-width:540px){.bv-rotation>.bv-club-actions,.bv-transfer-plan>.bv-club-actions{flex-wrap:wrap}.bv-rotation>.bv-club-actions>button:first-child,.bv-transfer-plan>.bv-club-actions>button:first-child{flex:0 0 100%}}
+
+/* Transfer catalogue extends the existing navy/garnet club interface.
+   Read a dated dossier, distinguish reporting from opinion, then try a deal.
+   Existing plans remain mounted while browsing; no automatic purchase/save. */
+.bv-club [hidden]{display:none!important}
+.bv-transfer-market{color:#f4f5fc;min-width:0;padding-block:12px 24px}
+.bv-transfer-market h2{font-size:26px;line-height:1.25;margin:12px 0}
+.bv-transfer-market p{line-height:1.55}
+.bv-market-search{display:grid;gap:10px;margin:24px 0 16px}
+.bv-market-search>span{display:flex;align-items:center;gap:8px}
+.bv-market-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bv-market-filters label{display:grid;gap:8px;min-width:0;font-size:14px}
+.bv-transfer-market input,.bv-transfer-market select{width:100%;min-width:0;min-height:48px;padding:10px 12px;background:#0c1930;color:#f4f5fc;border:1px solid #61708a;border-radius:12px;font-size:16px;caret-color:#f2c953}
+.bv-market-note,.bv-transfer-dossier-body small{color:#c1cbe0;font-size:13px;line-height:1.55}
+.bv-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.bv-market-player{display:flex;flex-direction:column;min-width:0;padding:20px;border:1px solid #465879;border-radius:14px;background:#0c1930}
+.bv-market-player-heading h3{font-size:21px;line-height:1.3;margin:0 0 6px;overflow-wrap:anywhere}
+.bv-market-player p{margin:6px 0}
+.bv-market-player-heading p{color:#c1cbe0}
+.bv-market-category{font-size:13px;color:#f2c953;line-height:1.5}
+.bv-market-player .bv-market-fit{margin-block:12px 18px;flex:1}
+.bv-market-player dl{margin:0 0 18px;font-variant-numeric:tabular-nums}
+.bv-market-player dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding-block:10px;border-top:1px solid #344664}
+.bv-market-player dt{font-size:13px;color:#c1cbe0}
+.bv-market-player dd{margin:0;font-weight:650;text-align:right;flex-shrink:0}
+.bv-club button.bv-dossier-open,.bv-market-empty button{min-height:50px;width:100%;border:1px solid #75293c;background:#0c1930;color:#fff;border-radius:14px;font-size:16px;padding:12px 16px;cursor:pointer}
+.bv-transfer-dialog{position:fixed;inset:0;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 40px);margin:auto;padding:0;border:1px solid #61708a;border-radius:16px;background:#0c1930;color:#f4f5fc;overflow:auto;overscroll-behavior:contain;scrollbar-color:#61708a #0c1930;box-sizing:border-box}
+.bv-transfer-dialog::backdrop{background:rgb(3 8 21 / .82)}
+.bv-transfer-dialog>header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:start;gap:12px;padding:20px;background:#0c1930;border-bottom:1px solid #465879;z-index:1}
+.bv-transfer-dialog h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+.bv-transfer-dialog header p{margin:0;color:#c1cbe0;line-height:1.5;font-size:14px}
+.bv-club .bv-transfer-dialog button.bv-transfer-close{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;flex:none;border:1px solid #61708a;border-radius:12px;background:#0c1930;color:#fff;cursor:pointer}
+.bv-transfer-dossier-body{padding:20px}
+.bv-transfer-dossier-body p{line-height:1.65;margin:12px 0}
+.bv-transfer-dossier-body>img,.bv-transfer-dossier-body>picture{display:block;width:120px;height:120px;object-fit:contain;margin:16px auto}
+.bv-transfer-dossier-body section{padding-block:16px;border-top:1px solid #465879;margin-top:22px}
+.bv-transfer-dossier-body h3{font-size:19px;line-height:1.3;margin:12px 0}
+.bv-transfer-dossier-body a{display:inline-flex;align-items:center;gap:6px;max-width:100%;color:#f2c953;text-underline-offset:4px;line-height:1.55;margin-block:8px;overflow-wrap:anywhere}
+.bv-transfer-dossier-body a svg{flex:none}
+.bv-transfer-facts{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin:20px 0}
+.bv-transfer-facts dt,.bv-transfer-prices dt{font-size:13px;color:#c1cbe0}
+.bv-transfer-facts dd{margin:6px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.bv-transfer-prices>div{padding:16px 0;border-bottom:1px solid #344664}
+.bv-transfer-prices dd{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;margin:7px 0}
+.bv-transfer-prices small{display:block}
+.bv-transfer-timeline{padding-left:20px;margin:16px 0}
+.bv-transfer-timeline li{padding:0 0 20px 4px;line-height:1.55}
+.bv-club .bv-transfer-dialog button.bv-market-primary{background:#75293c;color:#fff;min-height:50px;width:100%;border:1px solid #75293c;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:650;cursor:pointer}
+.bv-transfer-market :focus-visible,.bv-transfer-dialog :focus-visible{outline:3px solid #ffd86e;outline-offset:3px}
+.bv-transfer-market ::selection,.bv-transfer-dialog ::selection{background:#75293c;color:#fff}
+@media(hover:hover){.bv-club button.bv-dossier-open:hover,.bv-market-empty button:hover{background:#452139}.bv-transfer-dialog a:hover{text-decoration:underline}}
+@media(max-width:600px){.bv-market-grid{grid-template-columns:1fr}.bv-market-filters{grid-template-columns:1fr;gap:12px}.bv-market-player{padding:18px}.bv-transfer-dialog{max-height:calc(100dvh - 24px)}.bv-transfer-dialog>header,.bv-transfer-dossier-body{padding:16px}.bv-transfer-dialog h2{font-size:22px}}
+
+/* Isolate dossier definitions from the platform's horizontal stat rows. */
+.bv-club .bv-transfer-dialog .bv-transfer-facts>div,.bv-club .bv-transfer-dialog .bv-transfer-prices>div{display:block;min-width:0}
+.bv-club .bv-transfer-dialog dl dt,.bv-club .bv-transfer-dialog dl dd,.bv-club .bv-transfer-dialog dl small{white-space:normal;overflow-wrap:normal;word-break:normal;text-align:left;max-width:100%;min-width:0}
+.bv-club .bv-transfer-dialog .bv-transfer-facts dd{font-size:16px;font-weight:600;margin:6px 0 0}
+.bv-club .bv-transfer-dialog .bv-transfer-prices dd{font-size:22px;font-weight:650;margin:8px 0}
+.bv-club .bv-transfer-dialog .bv-transfer-prices small{display:block}
+@media(max-width:600px){.bv-market-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.bv-market-filters>label:last-child{grid-column:1/-1}.bv-club .bv-market-filters select{font-size:14px;padding-left:10px}.bv-transfer-market h2{margin-top:8px}.bv-market-search{margin-block:16px}}

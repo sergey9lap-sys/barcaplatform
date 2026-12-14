@@ -1,0 +1,52 @@
+/* Match programme, personal archive and reading room */
+.telegram-mode :is(.bv-day,.bv-sheet,.bv-fold) {
+ position:relative;min-width:0;isolation:isolate;border:1px solid #a17c50;border-radius:12px;
+ padding:18px;background:linear-gradient(#101a2ad9,#131927dd),var(--bv-cloth) center/390px;color:#fff4df;
+}
+.telegram-mode .bv-day{overflow:hidden;padding:0;border-bottom:4px solid #922335;}
+.telegram-mode .bv-day img.bv-day-photo{position:absolute;inset:0 0 auto auto;height:100%;width:100%;object-fit:cover;object-position:60% 25%;z-index:-2}
+.telegram-mode .bv-day:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#101a29f2 0%,#111a2bbd 52%,#10182935 100%),linear-gradient(0deg,#100f1cfa,transparent 84%);z-index:-1}
+.telegram-mode .bv-day>div{padding:clamp(20px,5vw,36px);margin:6px;border:1px dashed #c8a0698c;border-radius:8px}
+.telegram-mode :is(.bv-day,.bv-sheet) small{color:#e7bf80;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.telegram-mode .bv-day h1,.telegram-mode .bv-day h1>span{font-family:"BV Collection",Georgia,serif!important}
+.telegram-mode .bv-day h1{display:grid;gap:6px;margin:16px 0 12px;font:700 clamp(27px,6.7vw,44px)/1.07 'BV Collection',Georgia,serif;color:#fff5e4;text-shadow:0 1px 6px #050910}
+.telegram-mode .bv-day h1>span{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.telegram-mode .bv-day h1 b{margin-left:auto}
+.telegram-mode :is(.bv-day,.bv-sheet,.bv-fold) p{font-size:15px;line-height:1.45;margin:8px 0 12px;color:#e9e1d5}
+.telegram-mode .bv-day a{width:100%;max-width:380px;min-height:46px}
+.telegram-mode .bv-progress{display:flex;gap:5px;max-width:260px;margin-top:18px}
+.telegram-mode .bv-progress i{height:4px;background:#e6d5b744;flex:1;border-radius:3px}
+.telegram-mode .bv-progress i[data-ok=true]{background:#e9c588}
+.telegram-mode .bv-offline{background:#46212a;color:#f6ddbb;padding:12px;border-left:3px solid #dcad69;margin-bottom:14px}
+.telegram-mode .tg-match-hub ul.tg-match-checklist{display:flex;flex-direction:column;gap:0}
+.telegram-mode .tg-match-hub ul.tg-match-checklist li{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px;align-items:center;border:0;border-bottom:1px dashed #a17c50;background:linear-gradient(115deg,#1d2a42b0,#121c2ce0),var(--bv-cloth) center/320px;color:#f5e6d0;box-shadow:none}
+.telegram-mode .tg-match-hub ul.tg-match-checklist li:last-child{border:0}
+.telegram-mode .tg-match-hub ul.tg-match-checklist li.bv-next-stub{box-shadow:inset 3px 0 #d8ac68}
+.telegram-mode .tg-match-hub ul.tg-match-checklist small{color:#c7cde0}
+.telegram-mode .tg-match-hub ul.tg-match-checklist a{font-size:14px;line-height:1.2;text-align:center;padding:7px 4px;min-height:44px;justify-content:center}
+@media(max-width:360px){
+ .telegram-mode .tg-platform .tg-header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px}
+ .telegram-mode .tg-platform .tg-header .tg-brand strong{font-size:14px;white-space:normal}
+ .telegram-mode .tg-platform .tg-header .tg-wallet{min-width:0}
+ .telegram-mode .tg-platform .tg-header .tg-wallet .bv-coin{display:none}
+}
+.telegram-mode .bv-fold{padding:4px 14px}
+.telegram-mode .bv-fold[open]{padding-bottom:14px}
+.telegram-mode :is(.bv-fold,.bv-sheet) summary{cursor:pointer;line-height:1.2;padding:11px 0;min-height:46px;color:#efd4a6}
+.telegram-mode .bv-hops{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.telegram-mode .bv-hops :is(a,button),.telegram-mode .bv-sheet .bv-option{
+ display:flex;align-items:center;justify-content:center;min-height:44px;flex:1;padding:8px 9px;text-align:center;
+ color:#f7e4c6;border:1px solid #a0835b99;border-radius:8px;background:#141f30;font-size:14px;line-height:1.24}
+.telegram-mode .bv-hops [aria-pressed=true],.telegram-mode .bv-sheet .bv-option[aria-pressed=true]{background:#691926;border-color:#e3bf87}
+.telegram-mode .bv-sheet h2{font:700 30px/1.05 'BV Collection',Georgia,serif;color:#fff3da;margin:10px 0}
+.telegram-mode .bv-sheet a{color:#f5ce93}
+.telegram-mode .bv-sheet .bv-option{width:100%;margin:8px 0;cursor:pointer;font-size:16px}
+.telegram-mode .bv-story-photo{width:100%;height:auto;max-height:58vh;object-fit:contain;margin:14px auto;display:block}
+.telegram-mode .bv-series{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.telegram-mode .bv-series img{width:100%;aspect-ratio:1;object-fit:contain}
+.telegram-mode .bv-series figcaption{font-size:13px;text-align:center}
+.telegram-mode .bv-series figure{margin:0}
+.telegram-mode .bv-path{border-left:1px dashed #c39c66;padding-left:15px;margin:14px 0}
+.telegram-mode .bv-path li{list-style:disc;color:#e7c692}
+.telegram-mode .bv-club-roster article[id]{scroll-margin-top:90px}
+@media(max-width:370px){.telegram-mode .bv-day>div{padding:14px}.telegram-mode .bv-hops :is(a,button){padding-inline:4px;font-size:13px}}

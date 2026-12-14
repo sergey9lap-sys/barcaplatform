@@ -1,4 +1,5 @@
 import { FantasyManagerClient } from "@/components/fantasy/fantasy-manager-client";
+import { isTelegramMode } from "@/lib/telegram/mode";
 import { FantasyLeaguesClient } from "@/components/fantasy/fantasy-leagues-client";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -6,6 +7,7 @@ import { SECTION_BACKGROUNDS, createPhotoPanelStyle } from "@/lib/backgrounds";
 import { getMatchPlayers, getUpcomingMatches } from "@/lib/data";
 
 export default async function FantasyPage() {
+  if (isTelegramMode()) return null;
   const [match] = await getUpcomingMatches(1);
   const players = match ? await getMatchPlayers(match.id) : [];
   return <div className="space-y-6">

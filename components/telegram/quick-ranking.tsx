@@ -1,0 +1,6 @@
+"use client";
+import {MediaImage} from "./media-image";
+import type {Player} from '@/lib/telegram/types';
+import {getPlayerAvatarPath} from '@/lib/assets';
+import {Button} from '@/components/ui/button';
+export function QuickRanking({players,ids,picked,onPick,onComplete}:{players:Player[];ids:string[];picked:string[];onPick:(ids:string[])=>void;onComplete:(ids:string[])=>void}){const chosen=picked.filter(id=>ids.includes(id)),remaining=ids.filter(id=>!chosen.includes(id));return <section className="tg-quick-ranking"><h3>{remaining.length?`Кто занимает ${chosen.length+1}-е место?`:'Порядок собран'}</h3><p>Выбрано {chosen.length} из {ids.length}. Каждый следующий выбранный игрок получает следующее место.</p><div className="tg-quick-grid">{remaining.map(id=>{const p=players.find(p=>p.id===id)!;return <button key={id} onClick={()=>onPick([...chosen,id])}><MediaImage src={getPlayerAvatarPath(p.name,p.image)||p.image} alt="" width="48" height="48"/><span>{p.name}</span></button>;})}</div>{chosen.length?<><ol>{chosen.map((id,i)=><li key={id}>{i+1}. {players.find(p=>p.id===id)?.name}</li>)}</ol><Button variant="outline" onClick={()=>onPick(chosen.slice(0,-1))}>Отменить последний выбор</Button></>:null}<Button onClick={()=>onComplete([...chosen,...remaining])}>{remaining.length?'Оставить остальных в текущем порядке':'Применить весь порядок'}</Button></section>;}

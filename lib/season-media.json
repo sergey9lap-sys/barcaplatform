@@ -1,0 +1,17 @@
+{
+  "players": {
+    "Педри": "/season-2026/pedri.webp",
+    "Энтони Гордон": "/season-2026/gordon.webp",
+    "Ламин Ямаль": "/season-2026/yamal.webp",
+    "Рафинья": "/season-2026/raphinha.webp",
+    "Родри": "/season-2026/rodri.webp"
+  },
+  "sections": {
+    "home": "/season-2026/home.webp",
+    "matches": "/season-2026/matches.webp",
+    "league": "/season-2026/league.webp",
+    "fantasy": "/season-2026/fantasy.webp",
+    "prediction": "/season-2026/prediction.webp",
+    "analytics": "/season-2026/analytics.webp"
+  }
+}

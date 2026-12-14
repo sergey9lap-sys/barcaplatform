@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isTelegramMode } from "@/lib/telegram/mode";
 
 import { LineupSelector } from "@/components/matches/lineup-selector";
 import { ExplainYourTake } from "@/components/community/explain-your-take";
@@ -31,6 +32,7 @@ const legacyMatchIds: Record<string, string> = {
 };
 
 export default async function MatchDetailPage({ params }: MatchDetailPageProps) {
+  if (isTelegramMode()) return null;
   const { matchId: routeMatchId } = await params;
   const matchId = legacyMatchIds[routeMatchId] ?? routeMatchId;
   const { configured } = getSupabaseEnv();

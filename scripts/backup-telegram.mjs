@@ -1,0 +1,13 @@
+import {DatabaseSync} from 'node:sqlite';
+import {mkdirSync,readFileSync,writeFileSync,unlinkSync,chmodSync} from 'node:fs';
+import {resolve,relative,isAbsolute} from 'node:path';
+import {randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+const outsidePublic=path=>{const r=relative(resolve('public'),resolve(path));if(!r||(!r.startsWith('..')&&!isAbsolute(r)))throw Error('Backup storage must be outside public');};
+export function backupDatabase(file,folder,key){outsidePublic(folder);mkdirSync(folder,{recursive:true,mode:0o700});const path=resolve(folder,`miniapp-${Date.now()}-${randomBytes(4).toString('hex')}.sqlite`);let db;
+ try{db=new DatabaseSync(file,{readOnly:true});db.prepare('VACUUM INTO ?').run(path);db.close();db=null;const verify=new DatabaseSync(path,{readOnly:true});try{if(verify.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('Backup integrity check failed');}finally{verify.close();}
+ if(!key){if(process.platform!=='win32')chmodSync(path,0o600);return path;}
+ const secret=Buffer.from(key,'base64');if(secret.length!==32)throw Error('BACKUP_KEY must be 32 random bytes in base64');const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',secret,iv),encrypted=Buffer.concat([cipher.update(readFileSync(path)),cipher.final()]);writeFileSync(path+'.enc',Buffer.concat([Buffer.from('BVBACKUP1'),iv,cipher.getAuthTag(),encrypted]),{mode:0o600,flag:'wx'});unlinkSync(path);return path+'.enc';
+ }catch(e){db?.close();try{unlinkSync(path);}catch{}throw e;}
+}
+export function restoreBackup(encrypted,destination,key){outsidePublic(destination);const b=readFileSync(encrypted);if(b.subarray(0,9).toString()!=='BVBACKUP1')throw Error('Unknown backup format');const secret=Buffer.from(key||'','base64');if(secret.length!==32)throw Error('Invalid backup key');const decipher=createDecipheriv('aes-256-gcm',secret,b.subarray(9,21));decipher.setAuthTag(b.subarray(21,37));const data=Buffer.concat([decipher.update(b.subarray(37)),decipher.final()]);writeFileSync(destination,data,{flag:'wx',mode:0o600});const db=new DatabaseSync(destination,{readOnly:true});try{if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok')throw Error('Restored backup is invalid');}finally{db.close();}return destination;}
+if(process.argv[1]&&resolve(process.argv[1])===resolve(import.meta.filename)){if(process.env.NODE_ENV==='production'&&!process.env.BACKUP_KEY)throw Error('Set private BACKUP_KEY before production backups');console.log(backupDatabase(resolve(process.env.BOT_DATA_DIR||'data/telegram','miniapp.sqlite'),resolve(process.env.BOT_BACKUP_DIR||'data/telegram/backups'),process.env.BACKUP_KEY));}

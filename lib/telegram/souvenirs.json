@@ -1,0 +1,72 @@
+[
+  {
+    "id": "souvenir:pennant",
+    "slug": "pennant",
+    "name": "Вымпел 1899",
+    "description": "Атласный вымпел с кистями — первый предмет вашей витрины.",
+    "level": 1,
+    "price": 0,
+    "image": "/telegram/souvenirs/pennant.webp",
+    "thumb": "/telegram/souvenirs/pennant-thumb.webp"
+  },
+  {
+    "id": "souvenir:ticket",
+    "slug": "ticket",
+    "name": "Памятный билет",
+    "description": "Сувенирный билет Fan Edition. Декор, без права прохода на стадион.",
+    "level": 2,
+    "price": 30,
+    "image": "/telegram/souvenirs/ticket.webp",
+    "thumb": "/telegram/souvenirs/ticket-thumb.webp"
+  },
+  {
+    "id": "souvenir:ball",
+    "slug": "ball",
+    "name": "Кожаный мяч 1899",
+    "description": "Коллекционный мяч в сине-гранатовых цветах.",
+    "level": 3,
+    "price": 45,
+    "image": "/telegram/souvenirs/ball.webp",
+    "thumb": "/telegram/souvenirs/ball-thumb.webp"
+  },
+  {
+    "id": "souvenir:scarf",
+    "slug": "scarf",
+    "name": "Шарф кулес",
+    "description": "Шерстяной шарф для вашей сцены профиля.",
+    "level": 4,
+    "price": 60,
+    "image": "/telegram/souvenirs/scarf.webp",
+    "thumb": "/telegram/souvenirs/scarf-thumb.webp"
+  },
+  {
+    "id": "souvenir:program",
+    "slug": "program",
+    "name": "Матчевая программка",
+    "description": "Ретро-программка на плотной бумаге.",
+    "level": 5,
+    "price": 70,
+    "image": "/telegram/souvenirs/program.webp",
+    "thumb": "/telegram/souvenirs/program-thumb.webp"
+  },
+  {
+    "id": "souvenir:stadium",
+    "slug": "stadium",
+    "name": "Миниатюра Камп Ноу",
+    "description": "Сувенирная модель стадиона. Не официальный архитектурный макет.",
+    "level": 7,
+    "price": 100,
+    "image": "/telegram/souvenirs/stadium.webp",
+    "thumb": "/telegram/souvenirs/stadium-thumb.webp"
+  },
+  {
+    "id": "souvenir:boot",
+    "slug": "boot",
+    "name": "Сувенирная бутса",
+    "description": "Декоративная золотистая бутса. Не спортивная награда.",
+    "level": 9,
+    "price": 120,
+    "image": "/telegram/souvenirs/boot.webp",
+    "thumb": "/telegram/souvenirs/boot-thumb.webp"
+  }
+]

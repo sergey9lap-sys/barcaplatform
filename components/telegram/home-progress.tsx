@@ -1,0 +1,15 @@
+"use client";
+import Link from 'next/link';
+import {Check,ArrowRight} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import type {State} from '@/lib/telegram/types';
+import {taskRoute,taskAvailable} from '@/lib/telegram/task-route';
+type Task={id:string;title:string;progress:number;target:number;reward:string;href:string;key?:string};
+export function HomeProgress({s,claim,busy}:{s:State;claim:(key:string)=>void;busy:boolean}){
+ const route=(kind:string)=>taskRoute(kind,s);
+ const available=(kind:string)=>taskAvailable(kind,s);
+ const tasks:Task[]=[...s.quests.filter(q=>!q.claimed&&(q.progress>=q.target||available(q.kind))).map(q=>({id:q.id,title:q.title,progress:q.progress,target:q.target,reward:`+${q.reward} монет${q.xp?` · +${q.xp} опыта`:''}`,href:route(q.kind),key:q.key})),...s.achievements.filter(a=>!a.claimed&&a.progress>0).map(a=>({id:a.id,title:a.name,progress:a.progress,target:a.target,reward:`+${a.reward} монет${a.xp?` · +${a.xp} опыта`:''}`,href:'/profile?tab=achievements',key:'achievement:'+a.id}))];
+ tasks.sort((a,b)=>(b.progress/b.target)-(a.progress/a.target)||a.target-a.progress-(b.target-b.progress)||a.id.localeCompare(b.id));
+ const done=s.introductory.filter(x=>x.completed),next=s.career.next;
+ return <section className="tg-home-progress"><div className="tg-home-progress-head"><div><h2>{done.length===s.introductory.length?'Ваш прогресс':'Первые шаги'}</h2><p>{s.career.xp} опыта · уровень {s.career.level}{next?` · ещё ${next.xp-s.career.xp} до следующего`:''}</p></div><Link href="/profile">Мой профиль <ArrowRight size={16}/></Link></div><div className="tg-progress" role="progressbar" aria-label="Опыт до следующего уровня" aria-valuemin={0} aria-valuemax={next?.xp||s.career.xp||1} aria-valuenow={s.career.xp}><span style={{width:`${Math.min(100,s.career.xp/(next?.xp||s.career.xp||1)*100)}%`}}/></div><ul className="tg-intro-done">{done.map(step=><li key={step.id}><Check size={16}/><span>{step.title}</span><small>+{step.xp} опыта</small></li>)}</ul><div className="tg-home-progress-head"><h3>Награды, до которых осталось немного</h3><Link href="/profile?tab=tasks">Все задания <ArrowRight size={16}/></Link></div>{tasks.length?<div className="tg-near-tasks">{tasks.slice(0,3).map(task=><article key={task.id}><div><h4>{task.title}</h4><p>{task.progress} из {task.target} · {task.progress>=task.target?'Можно забрать награду':`Осталось ${task.target-task.progress}`} <strong>{task.reward}</strong></p><div className="tg-progress" role="progressbar" aria-label={task.title} aria-valuemin={0} aria-valuemax={task.target} aria-valuenow={task.progress}><span style={{width:`${Math.min(100,task.progress/task.target*100)}%`}}/></div></div>{task.progress>=task.target&&task.key?<Button disabled={busy} onClick={()=>claim(task.key!)}>Забрать награду</Button>:<Button asChild variant="outline"><Link href={task.href}>Продолжить</Link></Button>}</article>)}</div>:<p>Вы выполнили все доступные задания. Ежедневный бонус и вопрос обновятся завтра.</p>}</section>;
+}

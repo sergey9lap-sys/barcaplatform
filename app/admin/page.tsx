@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isTelegramMode } from "@/lib/telegram/mode";
 
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +20,7 @@ import {
 import { getSupabaseEnv } from "@/lib/env";
 
 export default async function AdminPage() {
+  if (isTelegramMode()) return null;
   const { configured } = getSupabaseEnv();
   const [user, profile] = await Promise.all([getCurrentUser(), getCurrentProfile()]);
 

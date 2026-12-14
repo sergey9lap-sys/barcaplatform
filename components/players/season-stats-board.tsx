@@ -1,4 +1,5 @@
 "use client";
+import {assetPath} from "@/lib/asset-path";
 
 import { useState } from "react";
 import { Download } from "lucide-react";
@@ -49,7 +50,8 @@ async function downloadSeasonCard(stats: SeasonPlayerStat[]) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1920;
-  const context = canvas.getContext("2d");
+  const print = await import(/* webpackIgnore: true */assetPath('/telegram/export-themes.js?v=collection-print-1'));
+  const context: CanvasRenderingContext2D | null = print.themedContext(canvas);
   if (!context) return;
 
   const background = context.createLinearGradient(0, 0, 1080, 1920);
@@ -171,12 +173,8 @@ async function downloadSeasonCard(stats: SeasonPlayerStat[]) {
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) return;
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `barca-season-ranking-2026-27-${Date.now()}.png`;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  const saver = await import(/* webpackIgnore: true */assetPath('/telegram/save-card.js?v=collection-print-1'));
+      await saver.saveCard(blob, `barca-season-ranking-2026-27-${Date.now()}.png`);
 }
 
 export function SeasonStatsBoard({ stats }: SeasonStatsBoardProps) {

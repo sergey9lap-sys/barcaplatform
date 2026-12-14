@@ -1,16 +1,20 @@
 import type { CSSProperties } from "react";
+import optimizedMedia from './media-optimized.json';
+import {assetPath} from './asset-path';
+import lineupMedia from './lineup-media.json';
 
 function backgroundAsset(fileName: string) {
-  return encodeURI(`/background/${fileName}`);
+  const path=encodeURI(`/background/${fileName}`);
+  return assetPath((optimizedMedia as Record<string,string>)[path]||path);
 }
 
 export const SECTION_BACKGROUNDS = {
-  homeHero: backgroundAsset("IMAGE 2026-04-07 19-02-37.jpg"),
+  homeHero: assetPath("/season-2026/home.webp"),
   homeCountdown: backgroundAsset("IMAGE 2026-04-07 19-03-43.jpg"),
   homeStatus: backgroundAsset("IMAGE 2026-04-07 19-03-52.jpg"),
   homeLeague: backgroundAsset("IMAGE 2026-04-07 19-02-42.jpg"),
   homeTransfers: backgroundAsset("IMAGE 2026-04-07 19-02-45.jpg"),
-  matchesHero: backgroundAsset("IMAGE 2026-04-07 19-02-49.jpg"),
+  matchesHero: assetPath("/season-2026/matches.webp"),
   transfersHero: backgroundAsset("IMAGE 2026-04-07 19-03-45.jpg"),
   transfersIncoming: backgroundAsset("IMAGE 2026-04-07 19-04-01.jpg"),
   transfersOutgoing: backgroundAsset("IMAGE 2026-04-07 19-04-05.jpg"),
@@ -20,7 +24,7 @@ export const SECTION_BACKGROUNDS = {
   tableHero: backgroundAsset("IMAGE 2026-04-07 19-02-47.jpg"),
   duelsHero: backgroundAsset("IMAGE 2026-04-07 19-03-57.jpg"),
   authHero: backgroundAsset("IMAGE 2026-04-07 19-03-01.jpg"),
-  leaderboardHero: backgroundAsset("IMAGE 2026-04-07 19-02-59.jpg"),
+  leaderboardHero: assetPath(lineupMedia.sections.league),
   adminHero: backgroundAsset("IMAGE 2026-04-07 19-03-03.jpg"),
 } as const;
 

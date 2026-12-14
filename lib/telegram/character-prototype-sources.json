@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-27",
+  "prototype": {
+    "id": "kit-academy-character",
+    "asset": "/telegram/collection/academy-character-v1.webp",
+    "sourceFile": "exec-52c63a72-1609-49b1-af93-3d931a7d5601.png",
+    "tool": "built-in image_gen",
+    "prompt": "Create one original fictional adult football character for a Barcelona fan collectible. He must NOT resemble or represent any real player or public figure. A tall athletic invented man with medium-brown skin, playful short loose black curls, clean-shaven angular face, expressive large eyes and warm confident smile. Premium stylized 3D animated editorial illustration with hand-painted surfaces, sophisticated adult proportions and slightly exaggerated head and hands, not photorealistic, not a baby/chibi or plastic toy. Wearing the Barcelona 2026/27 kit color design shown in the clothing-only reference: deep navy, vivid royal blue and rich garnet/crimson vertical stripes with subtle tonal gradients, navy collar and cuffs, gold chest accents, navy shorts; view from front. The reference contains only a shirt and is for colors/fabric only. Landscape3:2 composition, portrait from knees upward, entire head and hair fully inside frame with generous breathing room. Hold a football casually at hip. Clean designed illustrated navy/garnet stadium tunnel background, elegant warm directional shading, crisp graphic silhouette, rich material textures and charming expression. Character occupies about70% image height, clearly readable face. No labels, names, numbers, typography, watermark, UI, photorealistic facial detail, extra people, or resemblance to any identifiable person.",
+    "fictional": true
+  },
+  "messi": {
+    "id": "kit-messi",
+    "asset": "/telegram/collection/messi-official.webp",
+    "source": "https://www.fcbarcelona.com/photo-resources/2022/08/02/ae5252d1-b79b-4950-9e34-6e67fac09bb0/LeoMessi20092010_pic_fcb-arsenal62.jpg?width=1280&height=800",
+    "type": "real archival photograph",
+    "season": "2009/10"
+  },
+  "kitReference": {
+    "page": "https://store.fcbarcelona.com/pages/home-26-27",
+    "asset": "/telegram/references/home-26-27-official.webp",
+    "source": "https://store.fcbarcelona.com/cdn/shop/files/Home-midea.webp?v=1782843271&width=2000",
+    "view": "isolated back view"
+  },
+  "limitation": "Public-figure character generation was rejected. No generated Messi likeness was substituted; the fictional sample is separately labeled."
+}

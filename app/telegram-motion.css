@@ -1,0 +1,22 @@
+.tg-motion-settings{min-width:0;border:1px solid #ffffff26;border-radius:16px;padding:20px;display:grid;gap:12px}
+.tg-motion-settings legend{padding:0 8px;font-weight:700}
+.tg-motion-settings label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.tg-motion-settings input{width:22px;height:22px;flex:none;accent-color:#bc1248}
+.tg-motion-settings p{font-size:14px;color:#b5bfd4;line-height:1.5;margin:0}
+.tg-light-motion{position:relative;overflow:hidden;isolation:isolate}
+.tg-light-motion img{display:block;width:100%;height:auto}
+.tg-light-motion video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+.tg-light-motion[data-playing=true] video{opacity:1}
+@media(prefers-reduced-motion:reduce){.tg-light-motion video{display:none}}
+.tg-motion-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tg-motion-tile{min-width:0;display:flex;flex-direction:column;gap:16px;padding:16px;border:1px solid #ffffff26;border-radius:20px;background:#101b35}
+.tg-motion-tile img{width:100%;height:180px;object-fit:contain}.tg-motion-tile h3{margin:0;overflow-wrap:anywhere}.tg-motion-tile button{margin-top:auto;white-space:normal;height:auto;min-height:48px}
+.tg-motion-backdrop{position:fixed;inset:0;z-index:1000;background:#030714dd;display:grid;place-items:center;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.tg-motion-dialog{width:min(100%,520px);max-height:100dvh;max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;min-width:0;background:#0b1430;border:1px solid #64749b;border-radius:22px;padding:20px;color:#eef2ff;display:grid;gap:20px}
+.tg-motion-dialog header{display:flex;align-items:center;gap:16px;position:sticky;top:-20px;background:#0b1430;padding:12px 0;z-index:1}.tg-motion-dialog h2{font-size:20px;flex:1;min-width:0;overflow-wrap:anywhere;margin:0}.tg-motion-dialog header button{width:44px;height:44px;flex:none;border-radius:50%;background:#832345}
+.tg-motion-dialog canvas{display:block;width:100%;height:auto;max-height:55dvh;object-fit:contain}.tg-motion-dialog p{margin:0;line-height:1.5}.tg-motion-actions{display:grid;gap:16px}.tg-motion-actions button,.tg-motion-download{min-height:48px;white-space:normal;height:auto;padding:12px 16px}.tg-motion-download{border-radius:12px;background:#b81248;text-align:center;font-weight:700}
+.tg-motion-reward{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);z-index:90;width:min(92vw,440px);display:flex;gap:12px;align-items:center;background:#15223e;border:1px solid #d9ba73;border-radius:18px;padding:12px;box-shadow:0 12px 32px #0007}.tg-motion-reward img{width:56px;height:56px;object-fit:contain}.tg-motion-reward span{flex:1}.tg-motion-reward button{min-height:44px;color:#f3d6a1}.tg-motion-reward[data-animate=true] img{animation:bv-reward-pop .45s ease-out both}
+@keyframes bv-reward-pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:480px){.tg-motion-grid{grid-template-columns:1fr}.tg-motion-dialog{padding:16px}.tg-motion-dialog header{top:-16px}.tg-motion-settings{padding:14px}}
+@media(prefers-reduced-motion:reduce){.tg-motion-reward img{animation:none!important}}
+.tg-souvenir-entry{border:1px solid #ae4266;border-radius:20px;background:#14203a;padding:24px}.tg-souvenir-entry p{margin:12px 0 20px;color:#bdc8e0}.tg-souvenir-entry-art{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 24px}.tg-souvenir-entry-art button{min-width:0;display:grid;justify-items:center;gap:8px;font-size:12px;line-height:1.4}.tg-souvenir-entry-art img{height:80px;object-fit:contain}.tg-souvenir-entry>div>button{width:100%;white-space:normal;height:auto;min-height:48px}.tg-souvenir-entry h2{font-size:22px}.tg-souvenir-item{display:flex;flex-direction:column;gap:16px}.tg-souvenir-item>button:last-child{margin-top:auto}.tg-souvenir-entry-art span{overflow-wrap:anywhere}@media(max-width:480px){.tg-souvenir-entry-art{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-souvenir-entry{padding:18px}}

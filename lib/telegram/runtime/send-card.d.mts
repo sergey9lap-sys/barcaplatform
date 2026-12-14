@@ -1,0 +1,1 @@
+export function sendCard(cards:{claimSend:(id:string,token:string)=>unknown;finishSend:(hash:string,status:string,messageId?:number|null)=>void},id:string,token:string,options?:{botToken?:string;transport?:typeof fetch}):Promise<{sent:boolean;alreadySent?:boolean;message?:string}>;

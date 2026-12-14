@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isTelegramMode } from "@/lib/telegram/mode";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CommunityProfileCard } from "@/components/profile/community-profile-card";
@@ -19,6 +20,7 @@ import {
 import { getSupabaseEnv } from "@/lib/env";
 
 export default async function ProfilePage() {
+  if (isTelegramMode()) return null;
   const { configured } = getSupabaseEnv();
   const [profile, user, matches, seasonPlayerStats] = await Promise.all([
     getCurrentProfile(),

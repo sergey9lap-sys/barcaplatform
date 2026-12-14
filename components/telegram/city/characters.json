@@ -1,0 +1,162 @@
+[
+  {
+    "id": "joan-garcia",
+    "name": "Жоан Гарсия",
+    "image": "/players/joan-garcia-2026.jpg"
+  },
+  {
+    "id": "szczesny",
+    "name": "Войцех Щенсны",
+    "image": "/players/szczesny-2026.jpg"
+  },
+  {
+    "id": "livakovic",
+    "name": "Доминик Ливакович",
+    "image": "/players/livakovic-2026.png"
+  },
+  {
+    "id": "balde",
+    "name": "Алехандро Бальде",
+    "image": "/players/balde-2026.jpg"
+  },
+  {
+    "id": "cubarsi",
+    "name": "Пау Кубарси",
+    "image": "/players/cubarsi-2026.jpg"
+  },
+  {
+    "id": "christensen",
+    "name": "Андреас Кристенсен",
+    "image": "/players/christensen-2026.jpg"
+  },
+  {
+    "id": "gerard-martin",
+    "name": "Жерар Мартин",
+    "image": "/players/gerard-martin-2026.jpg"
+  },
+  {
+    "id": "kounde",
+    "name": "Жюль Кунде",
+    "image": "/players/kounde-2026.jpg"
+  },
+  {
+    "id": "eric-garcia",
+    "name": "Эрик Гарсия",
+    "image": "/players/eric-garcia-2026.jpg"
+  },
+  {
+    "id": "cancelo",
+    "name": "Жоау Канселу",
+    "image": "/players/cancelo-2026.png"
+  },
+  {
+    "id": "gavi",
+    "name": "Гави",
+    "image": "/players/gavi-2026.jpg"
+  },
+  {
+    "id": "pedri",
+    "name": "Педри",
+    "image": "/players/pedri-2026.jpg"
+  },
+  {
+    "id": "fermin",
+    "name": "Фермин Лопес",
+    "image": "/players/fermin-2026.jpg"
+  },
+  {
+    "id": "olmo",
+    "name": "Дани Ольмо",
+    "image": "/players/olmo-2026.jpg"
+  },
+  {
+    "id": "de-jong",
+    "name": "Френки де Йонг",
+    "image": "/players/de-jong-2026.png"
+  },
+  {
+    "id": "bernal",
+    "name": "Марк Берналь",
+    "image": "/players/bernal-2026.jpg"
+  },
+  {
+    "id": "rodri",
+    "name": "Родри",
+    "image": "/players/rodri-2026.png"
+  },
+  {
+    "id": "yamal",
+    "name": "Ламин Ямаль",
+    "image": "/players/lamine-2026.jpg"
+  },
+  {
+    "id": "raphinha",
+    "name": "Рафинья",
+    "image": "/players/raphinha-2026.jpg"
+  },
+  {
+    "id": "gordon",
+    "name": "Энтони Гордон",
+    "image": "/players/gordon-2026.jpg"
+  },
+  {
+    "id": "adeyemi",
+    "name": "Карим Адейеми",
+    "image": "/players/adeyemi-2026.jpg"
+  },
+  {
+    "id": "bisiwu",
+    "name": "Джесси Бисиву",
+    "image": "/players/bisiwu-2026.jpg"
+  },
+  {
+    "id": "gabriel-jesus",
+    "name": "Габриэль Жезус",
+    "image": "/players/gabriel-jesus-2026.png"
+  },
+  {
+    "id": "xavi-espart",
+    "name": "Хави Эспарт",
+    "image": "/players/xavi-espart-official-2026.jpg"
+  },
+  {
+    "id": "jordi-pesquer",
+    "name": "Жорди Пескер",
+    "image": "/la-masia/jordi-pesquer.jpg"
+  },
+  {
+    "id": "ebrima-tunkara",
+    "name": "Эбрима Тункара",
+    "image": "/la-masia/ebrima-tunkara.jpg"
+  },
+  {
+    "id": "orian-goren",
+    "name": "Ориан Горен",
+    "image": "/la-masia/orian-goren.jpg"
+  },
+  {
+    "id": "brian-farinas",
+    "name": "Брайан Фариньяс",
+    "image": "/la-masia/brian-farinas.jpg"
+  },
+  {
+    "id": "alex-gonzalez",
+    "name": "Алекс Гонсалес",
+    "image": "/la-masia/alex-gonzalez.jpg"
+  },
+  {
+    "id": "iker-rodriguez",
+    "name": "Икер Родригес",
+    "image": "/la-masia/iker-rodriguez.jpg"
+  },
+  {
+    "id": "hamza",
+    "name": "Хамза Абделькарим",
+    "image": "/la-masia/hamza-abdelkarim.jpg"
+  },
+  {
+    "id": "alex-campos",
+    "name": "Алекс Кампос",
+    "image": "/season-2026/portraits-v2/alex-campos.webp"
+  }
+]

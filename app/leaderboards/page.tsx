@@ -2,8 +2,10 @@ import { CommunityLeaderboardsClient } from "@/components/leaderboards/community
 import { Card, CardContent } from "@/components/ui/card";
 import { SECTION_BACKGROUNDS, createPhotoPanelStyle } from "@/lib/backgrounds";
 import { getPublicLeaderboard } from "@/lib/data";
+import { isTelegramMode } from "@/lib/telegram/mode";
 
 export default async function LeaderboardsPage() {
+  if (isTelegramMode()) return null;
   const entries = await getPublicLeaderboard();
   return (
     <div className="space-y-6">

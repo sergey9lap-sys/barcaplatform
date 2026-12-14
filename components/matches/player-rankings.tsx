@@ -1,4 +1,5 @@
 "use client";
+import {assetPath} from "@/lib/asset-path";
 
 import Link from "next/link";
 import { Download } from "lucide-react";
@@ -373,7 +374,8 @@ export function PlayerRankings({
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1350;
-      const context = canvas.getContext("2d");
+      const print = await import(/* webpackIgnore: true */assetPath('/telegram/export-themes.js?v=collection-print-1'));
+  const context: CanvasRenderingContext2D | null = print.themedContext(canvas);
       if (!context) throw new Error("Не удалось подготовить изображение рейтинга.");
 
       const background = context.createLinearGradient(0, 0, canvas.width, canvas.height);
@@ -492,12 +494,8 @@ export function PlayerRankings({
 
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("Не удалось сохранить изображение рейтинга.");
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `barca-player-ranking-${match.id}-${Date.now()}.png`;
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      const saver = await import(/* webpackIgnore: true */assetPath('/telegram/save-card.js?v=collection-print-1'));
+      await saver.saveCard(blob, `barca-player-ranking-${match.id}-${Date.now()}.png`);
       setSuccess("Карточка текущего рейтинга скачана.");
     } catch {
       setError("Не удалось создать карточку рейтинга. Попробуйте ещё раз.");

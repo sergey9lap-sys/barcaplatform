@@ -1,0 +1,22 @@
+/* Monthly ImageGen calendar photography is the material; dates remain real controls. */
+.tg-calendar-layout{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:28px;align-items:start}
+.tg-photo-calendar{position:relative;isolation:isolate;padding:0;background:transparent;border-radius:14px;overflow:hidden;box-shadow:0 18px 38px #0005;width:100%;max-width:480px;margin-inline:auto}
+.tg-calendar-artwork{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}
+.tg-calendar-paper{position:absolute;inset:38% 6% 5%;display:flex;flex-direction:column;gap:9px;color:#202b3c}
+.tg-calendar-paper>header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;flex-shrink:0}
+.tg-calendar-paper h2{font-size:clamp(19px,2.3vw,26px);line-height:1.2;text-transform:capitalize;text-align:center;font-weight:700;color:#17283b}
+.tg-calendar-paper>header>button{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border:1px solid #8a929c;border-radius:50%;background:#ffffff48;color:#1d2d43}
+.tg-calendar-paper .tg-calendar-grid{flex:1;min-height:0;margin:0;gap:4px}
+.tg-calendar-paper .tg-calendar-grid>span{padding:0;display:grid;place-items:center;color:#4a5260;font-size:12px;font-weight:650}
+.tg-calendar-paper .tg-calendar-grid>button{min-height:0;border:1px solid #9a3459;background:#f4dee3;color:#772341;border-radius:8px;font-size:17px;font-weight:750;padding:0}
+.tg-calendar-paper .tg-calendar-grid>button:disabled{color:#4c5663;border-color:transparent;background:transparent;font-weight:500;opacity:1}
+.tg-calendar-paper .tg-calendar-grid>button[aria-pressed=true]{background:#812b4d;color:#fff;border-color:#812b4d}
+.tg-calendar-paper .tg-calendar-grid>button[aria-current=date]{outline:1px solid #38577d;outline-offset:-3px}
+.tg-calendar-paper .tg-calendar-grid>button:not(:disabled):hover{background:#812b4d;color:white}
+.tg-calendar-paper .tg-calendar-dots{bottom:3px;gap:2px}.tg-calendar-paper .tg-calendar-dots>i{background:#852a4c}.tg-calendar-paper .tg-calendar-dots>i.is-ucl{background:#204b86}
+.tg-calendar-paper button:focus-visible{outline:3px solid #244b82;outline-offset:2px}
+.tg-calendar-hint{font-size:11px;line-height:1.4;color:#434d5a;text-align:center;margin:0;flex-shrink:0}
+.tg-calendar-month-list{display:grid;gap:16px;min-width:0}.tg-calendar-month-list>.tg-budget{min-height:42px;align-items:center}.tg-calendar-month-list h2{font-size:25px;line-height:1.25}.tg-calendar-month-list .tg-match-card{padding:18px}.tg-calendar-month-list .tg-calendar-fixture{gap:12px}.tg-calendar-month-list .tg-calendar-fixture>.tg-club-badge{width:36px;height:36px}.tg-calendar-month-list .tg-calendar-fixture h3{font-size:19px}.tg-calendar-month-list .tg-calendar-fixture small{display:block;margin-top:7px}.tg-calendar-month-list .tg-calendar-fixture .tg-competition-label{font-size:12px;color:#c6d4eb}.tg-calendar-month-list .tg-competition-label img{width:22px;height:22px}.tg-calendar-month-list .tg-calendar-fixture>.lucide{display:none}
+.tg-calendar-edit{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:#efbfd2;font-size:13px;min-height:44px;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px){.tg-calendar-layout{grid-template-columns:1fr}.tg-calendar-month-list{margin-top:8px}.tg-calendar-month-list .tg-calendar-fixture{flex-wrap:nowrap}.tg-calendar-month-list .tg-calendar-fixture>div{flex-basis:auto}.tg-calendar-month-list .tg-calendar-fixture>.tg-club-badge{width:38px;height:38px}}
+@media(max-width:360px){.tg-calendar-paper{gap:6px;inset:38% 6% 5%}.tg-calendar-paper h2{font-size:17px}.tg-calendar-paper>header{min-height:34px}.tg-calendar-paper>header>button{width:34px;height:34px}.tg-calendar-paper .tg-calendar-grid{gap:3px}.tg-calendar-paper .tg-calendar-grid>button{font-size:14px}.tg-calendar-hint{font-size:10px}.tg-calendar-month-list .tg-calendar-fixture{gap:8px}.tg-calendar-month-list .tg-calendar-fixture h3{font-size:17px}.tg-calendar-month-list .tg-calendar-fixture>.tg-club-badge{width:28px;height:28px}}

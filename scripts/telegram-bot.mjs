@@ -7,7 +7,7 @@ import {notifications} from '../lib/telegram/runtime/notifications.mjs';
 import {clubWidgets} from '../lib/telegram/runtime/club-widgets.mjs';
 import {matchWidgets} from '../lib/telegram/runtime/match-widgets.mjs';
 import {presentTelegram,customEmojiRejected} from '../lib/telegram/runtime/telegram-presentation.mjs';
-const celebrationSticker='CAACAgIAAxUAAWr_DQEKsIyBWyQ07Z2LkCk0tg_TAAKWqQACv-b5S82QoL6wTyBcPQQ';
+const celebrationSticker='CAACAgIAAxUAAWsitV50fOv4uo1lTEBtdtRj1MGtAAIxsQACZwJ4SAnWIGj_Lg7gPQQ';
 const emojiButton={text:'Добавить эмодзи «С трибуны»',url:'https://t.me/addemoji/bv_tribuna_emoji_by_barcavisionbot'};
 const privateCommands=[
  {command:'start',description:'Открыть Barcelona Vision'},

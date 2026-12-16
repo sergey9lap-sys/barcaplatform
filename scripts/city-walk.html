@@ -1,0 +1,343 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>1899 • Прогулка по Барселоне</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 18%,#192a48,#070d19);font:15px system-ui;color:#fff0da}button,select,a{background:#131e35;color:#ffe6bb;font:600 14px system-ui;border:1px solid #a28054;border-radius:12px;min-height:44px;padding:9px 12px;cursor:pointer}button:active{background:#384466}button.primary{background:#79283f;color:white}main{display:grid;grid-template-rows:auto 1fr auto;height:100dvh;max-width:970px;margin:auto}header,footer{padding:10px max(10px,env(safe-area-inset-left));display:flex;align-items:center;gap:8px}footer{flex-wrap:wrap;padding-bottom:max(12px,env(safe-area-inset-bottom))}b{font:700 22px Georgia}header div{margin-right:auto}small{font-size:10px;letter-spacing:.17em;color:#d8b67b;display:block;margin-bottom:3px}section{position:relative;min-height:0;overflow:hidden;border-block:1px solid #92724c}canvas{width:100%;height:100%;display:block;touch-action:none}#tip{margin:0;text-align:center;position:absolute;bottom:10px;left:50%;transform:translateX(-50%);border-radius:12px;background:#091025db;padding:8px 13px;width:max-content;max-width:92%;pointer-events:none;font-size:13px}footer button{flex:1;white-space:nowrap}dialog{width:min(94%,440px);max-height:86dvh;overflow:auto;border-radius:18px;border:1px solid #997243;background:#111d32;color:#fff0dc;padding:16px}dialog::backdrop{background:#070b17a8}dialog img{max-height:63vh;object-fit:contain;width:100%}dialog button{margin:3px}h2{font:700 25px Georgia;margin:12px 0}dialog div{display:grid;grid-template-columns:1fr 1fr}#close{float:right}#return[hidden]{display:none}#map{max-width:50%}#map:focus-visible,button:focus-visible,canvas:focus-visible{outline:2px solid #ffce70} @media(max-width:540px){header b{font-size:18px}header button,footer button{padding:8px;font-size:13px}footer{gap:5px}#map{max-width:34%}small{font-size:9px}}
+@media(max-width:520px){header:has(#mode:not([hidden])) b{font-size:16px}#mode{font-size:12px;padding:7px}header:has(#mode:not([hidden])) small{letter-spacing:0;font-size:8px}header:has(#mode:not([hidden])){gap:4px}header:has(#mode:not([hidden])) div{min-width:0}}</style><main><header><div><small>BARÇA VISION　1899</small><b id="heading">Барселона</b></div><button id="return" hidden>На улицу</button><button id="mode" hidden>Демо</button><button id="map">Карта</button></header>
+<section><canvas id="world" aria-label="Нажмите на мостовую или дверь, двигайтесь стрелками или WASD" tabindex="0"></canvas><p id="tip" role="status">Загружаем город…</p></section><footer id="buttons"></footer></main>
+<dialog id="panel"><button id="close">Закрыть</button><h2 id="title"></h2><div id="choices"></div></dialog>
+<script type="module">
+/*PACK*/
+globalThis.cityAsset=k=>assets[k]
+const urls={}
+function moduleUrl(id){
+ if(!urls[id]){
+ const code=sources[id].replace(/(from\s*['"])\.\/([\w.-]+)(\?v=[0-9]+)?(?=['"])/g,(_,prefix,k)=>prefix+moduleUrl(k))
+ urls[id]=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+ }
+ return urls[id]
+}
+const $=id=>document.getElementById(id),menu=$('panel'),choices=$('choices'),footer=$('buttons')
+const places=Object.entries(order).flatMap(([area,ids],block)=>ids.map(id=>({id,name:names[id],short:short[id],area,block})))
+const districts=['Les Corts','Barri Gòtic','Vila de Gràcia','Camp Nou']
+const demo=new URLSearchParams(location.search).has('quarter')||document.title.includes('Живой квартал')
+let mixer
+document.addEventListener('visibilitychange',()=>{
+ if(mixer)(document.hidden?mixer.ctx.suspend():mixer.ctx.resume()).catch(()=>{})
+})
+function audioToggle(){
+ if(mixer){mixer.ctx.close();mixer=null}
+ else{
+  const ctx=new AudioContext(),out=ctx.createGain()
+  out.gain.value=.68;out.connect(ctx.destination);ctx.resume()
+  mixer={ctx,out}
+ }
+ menu.close()
+}
+let follow=true
+const captainKit={id:'kit-raphinha',surname:'RAPHINHA',number:11,player:'Рафинья'}
+let captainOn=true
+function fitting(){
+ modal('Персонаж')
+ const panel=document.createElement('article')
+ panel.style.gridColumn='1/-1'
+ choices.append(panel)
+ const portrait=document.createElement('canvas')
+ portrait.width=portrait.height=480
+ portrait.style.cssText='width:100%;max-height:47dvh;height:auto;object-fit:contain;border-radius:14px;margin-bottom:8px'
+ portrait.setAttribute('aria-label','Облик персонажа')
+ portrait.style.cursor='grab'
+ portrait.style.touchAction='none'
+ panel.append(portrait)
+ releaseTurn?.()
+ releaseTurn=engine.spinPortrait(portrait)
+ const tip=document.createElement('p')
+ tip.textContent='Поверни модель пальцем или мышью'
+ tip.style.cssText='margin:0 0 8px;font-size:13px;text-align:center'
+ panel.append(tip)
+ const show=(a,full=true)=>engine.portrait(portrait,a,full)
+ button(panel,'Лицо',()=>show(-.12,false))
+ button(panel,'Три четверти',()=>show(.64,false))
+ button(panel,'Профиль',()=>show(1.51,false))
+ button(panel,'Спереди',()=>show(-.14))
+ button(panel,'Сбоку',()=>show(1.47))
+ button(panel,'Со спины',()=>show(Math.PI))
+ const swap=button(panel,'',()=>{
+  captainOn=!captainOn
+  engine.dress(captainOn?captainKit:null)
+  render()
+ })
+ function render(){
+  $('title').textContent=captainOn?'Рафинья · 11':'Болельщик'
+  swap.textContent=captainOn?'Выбрать болельщика':'Выбрать Рафинью'
+  show(-.12,false)
+ }
+ button(panel,'Гулять',()=>menu.close(),true)
+ render()
+}
+let hour=17,journey={seconds:17*3600}
+function atHour(h){hour=h;journey={seconds:h*3600}}
+let sample='quiet',previewStory=demo?'friends':undefined
+let engine,room,origin=demo?'bar':'plaza',row=2,phase='night',lite=false,busy=false,reset
+const hint='Свайп вверху — обзор · Два касания — бег · WASD или стрелки'
+function say(t){clearTimeout(reset);$('tip').textContent=t;reset=setTimeout(()=>$('tip').textContent=room==='avenue'?hint:'Нажми на пол или подойди к предмету',4100)}
+function button(node,label,fn,main=false){
+ const b=document.createElement('button');b.textContent=label;if(main)b.className='primary'
+ b.onclick=()=>{b.blur();fn()};node.append(b);return b
+}
+function modal(title){
+ engine?.pause();$('title').textContent=title;choices.replaceChildren();menu.showModal()
+}
+let releaseTurn
+let pendingMoment
+menu.onclose=()=>{releaseTurn?.();releaseTurn=null;engine?.resume();if(pendingMoment){const [,kind,line]=pendingMoment;pendingMoment=null;engine?.moment(kind,()=>say(line))}}
+$('close').onclick=()=>menu.close()
+$('return').onclick=()=>enter('avenue',room,true)
+$('map').onclick=()=>{
+ modal('Куда отправимся?')
+ const all=document.createElement('article');choices.append(all);all.style.gridColumn='1/-1'
+ button(all,captainOn?'Рафинья · 11':'Болельщик',fitting,true)
+ button(all,phase==='night'?'Включить день':'Включить ночь',()=>{phase=phase==='night'?'day':'night';enter(room,origin)})
+ button(all,lite?'Больше деталей':'Облегчить графику',()=>{lite=!lite;enter(room,origin)})
+ if(room==='avenue'&&!lite)button(all,follow?'Камера · Следит':'Камера · Фикс.',()=>{follow=!follow;engine.follow(follow);menu.close()})
+ button(all,mixer?'Выключить звук':'Включить звук',audioToggle)
+ if(moments[room])button(all,moments[room][0],()=>{pendingMoment=moments[room];menu.close()})
+ button(all,'Детали прогулки',details)
+ button(all,'День жителей',daily)
+ button(all,'В пути',journeys)
+ button(all,'Двор с музыкантом',()=>enter('avenue','shop',false,{x:11,z:-32.3,yaw:Math.PI}))
+ button(all,'Апельсиновый двор',()=>enter('avenue','plaza',false,{x:-9.15,z:-13.13,yaw:Math.PI}))
+ button(all,'К стадиону',()=>enter('avenue','office',false,{x:2,z:-58.9,yaw:Math.PI}))
+ button(all,'Знакомства',residents)
+ button(all,'Живой квартал',()=>{atHour(17);enter('avenue','bar',false,rec())})
+ button(all,'Голуби на площади',()=>{lite=false;enter('avenue','plaza',false,{x:2.73,z:-9.49,yaw:Math.PI/2})})
+ button(all,'Carrer del Rec',()=>enter('avenue','plaza',false,{x:11,z:-8.55,yaw:Math.PI}))
+ for(const [i,p] of places.entries()){
+ if(i%4===0){const a=button(choices,districts[i/4]+'  →',()=>enter('avenue',p.id),true);a.style.gridColumn='1/-1';a.style.marginTop='14px'}
+ button(choices,p.name,()=>enter(p.id))
+ }
+}
+const stages={quiet:'Обычный день',morning:'Утро матча',gather:'Перед матчем',kickoff:'Начало игры',final:'После матча',draw:'Ничья',loss:'Поражение'}
+function preview(){
+ const now=Date.UTC(2026,11,16,({morning:10,gather:18,kickoff:19,quiet:15})[sample]??22)
+ const final=['final','draw','loss'].includes(sample)
+ const game={reviewed:true,status:final?'finished':'upcoming',kickoff:new Date(now+(final?-3:sample==='quiet'?50:sample==='morning'?9:sample==='kickoff'?0:1)*3600000).toISOString(),home:'Барселона',away:'Сельта',homeScore:final?(sample==='loss'?0:sample==='draw'?1:3):null,awayScore:final?1:null}
+ if(journey.away)[game.home,game.away]=[game.away,game.home]
+ return {hour,story:{today:new Date().toISOString().slice(0,10),matchday:sample==='gather',away:journey.away},calendar:{demo:true,away:journey.away,game:sample==='quiet'?null:game,todayGame:sample!=='quiet'},now}
+}
+async function demoIssue(){
+ const {edition}=await import(moduleUrl('quarter-day.mjs'))
+ const {calendar,now}=preview()
+ return edition(calendar,now)
+}
+const rec=()=>({x:-2,z:-29.47,yaw:Math.PI})
+async function journeys(){
+ const {timetable}=await import(moduleUrl('resident-travel.mjs'))
+ const {neighbours}=await import(moduleUrl('neighbours.mjs'))
+ const {trips}=timetable({todayGame:true})
+ $('title').textContent='В пути'
+ choices.replaceChildren()
+ const note=document.createElement('p')
+ note.style.gridColumn='1/-1'
+ note.textContent='Время Барселоны · демо. Можно пойти следом или остановиться рядом, чтобы поговорить. За дверью прогулка продолжится.'
+ choices.append(note)
+ for(const [id,from,to,x,z,intercept] of [
+  ['pau','courtyard','plaza',3,-10.3],
+  ['quim','kiosk','bar',-2,-29.85,true],
+  ['nil','news','plaza',-2.35,-34.8],
+  ['ona','alley','news',4.4,-16.8],
+  ['quim','kiosk','bar',-2.5,-25.65],
+  ['pere','courtyard','bar',3.4,-10.85],
+  ['marc','news','shop',-2,-34.35],
+  ['biel','stadium','home',1.15,.95]
+ ]){
+  const walk=trips.find(t=>t.id===id&&t.from===from&&t.to===to&&t.next)??trips.find(t=>t.id===id&&t.from===from&&t.to===to)
+  const time=new Date(walk.start*1000).toISOString().slice(11,16)
+  const b=button(choices,neighbours[id].name+' · '+(intercept?'Поговорить по пути':time),()=>{
+   atHour(Math.floor(walk.start/3600))
+   journey.seconds=walk.start-1.6
+   journey.note=neighbours[id].name+' · '+names[from]+' → '+(to==='home'?'Домой':names[to])
+   phase=hour>=21?'night':hour<10?'dawn':hour>=17?'gold':'day'
+   sample='gather';previewStory=undefined;lite=false
+   enter('avenue',from,false,{x,z,yaw:Math.PI})
+  },id==='pau')
+  b.style.cssText='text-align:left;grid-column:1/-1;line-height:1.42'
+  const label=document.createElement('span')
+  label.style.cssText='display:block;font-weight:400;font-size:13px;color:#eed1a1'
+  label.textContent=names[from]+' → '+(to==='home'?'Домой':names[to])
+  b.append(label)
+ }
+}
+function details(){
+ $('title').textContent='Детали прогулки'
+ choices.replaceChildren()
+ for(const [title,id,h,x,z] of [
+  ['Чашка и блюдце','plaza',5],
+  ['Передача газет','kiosk',19],
+  ['У витрин','avenue',16,-2,-34.16],
+  ['Тенты и шторы','avenue',16,-1.53,-28.72],
+  ['Подъём к стадиону','avenue',16,3,-48.1]
+ ]){
+  const b=button(choices,title,()=>{
+   atHour(h);sample='gather';phase=h===19?'gold':h===5?'dawn':'day';lite=false;previewStory=undefined
+   enter(id,id==='avenue'?(z< -45?'office':'shop'):id,false,id==='avenue'?{x,z,yaw:Math.PI}:undefined)
+  })
+  b.style.gridColumn='1/-1'
+ }
+ for(const [label,away] of [['Вместе на стадион',false],['Выезд у телевизора',true]]){
+  button(choices,label,async()=>{
+   const {timetable}=await import(moduleUrl('resident-travel.mjs'))
+   atHour(away?19:18);sample='gather';journey.away=away;lite=false;phase='gold';previewStory=undefined
+   if(!away)journey.note='Бьель ждёт Марка у клуба. Иди за ними к стадиону.'
+   if(!away)journey.seconds=timetable({todayGame:true}).trips.find(t=>t.pair&&t.id==='biel').start-.6
+   enter(away?'bar':'avenue','bar',false,away?undefined:{x:-2.35,z:-27.36,yaw:Math.PI})
+  }).style.gridColumn='1/-1'
+ }
+ const b=button(choices,'Жители у дверей',journeys)
+ b.style.gridColumn='1/-1'
+}
+async function daily(){
+ const {hours,dayPlan}=await import(moduleUrl('resident-day.mjs'))
+ const {neighbours}=await import(moduleUrl('neighbours.mjs'))
+ $('title').textContent='День жителей'
+ let selected=hour,scenario=sample
+ function show(){
+  choices.replaceChildren()
+  const note=document.createElement('p')
+  note.textContent='Время Барселоны · демо. Выбери время и место встречи. Для разговора подойди поближе.'
+  note.style.cssText='grid-column:1/-1;margin:0 0 9px;line-height:1.42';choices.append(note)
+  const plan=dayPlan({hour:selected,calendar:{todayGame:scenario!=='quiet'}})
+  for(const [h,title] of hours){
+   const b=button(choices,String(h).padStart(2,'0')+':00 · '+title,()=>{selected=h;show()},h===plan.slot)
+   b.setAttribute('aria-pressed',String(h===plan.slot))
+  }
+  const toggle=button(choices,scenario==='quiet'?'Включить матч':'Обычный день',()=>{scenario=scenario==='quiet'?'gather':'quiet';show()})
+  toggle.style.color='#e9bd78'
+  const label=document.createElement('strong')
+  label.textContent=plan.slot===1?'Все дома до пяти утра':scenario==='quiet'?'Где все сегодня':'В день матча'
+  label.style.cssText='grid-column:1/-1;margin:13px 4px 6px;color:#ffdd98';choices.append(label)
+  function visitAt(id,title,ids,restore){
+   const btn=button(choices,title,()=>{
+    sample=scenario;atHour(selected);phase=hour<5||hour>=21?'night':hour<10?'dawn':hour>=17?'gold':'day'
+    previewStory=undefined;lite=false
+    enter(id,id==='avenue'?'bar':id,false,restore)
+   })
+   btn.style.cssText='text-align:left;grid-column:1/-1;line-height:1.4'
+   const caption=document.createElement('span')
+   caption.style.cssText='display:block;margin-top:2px;font-weight:400;font-size:13px;color:#e8ccb3'
+   caption.textContent=ids.map(id=>neighbours[id].name).join(' · ');btn.append(caption)
+  }
+  for(const group of Object.values(plan.rooms)){
+   visitAt(group.room,names[group.room]+' · '+group.title,group.ids)
+  }
+  const square=plan.outside.filter(id=>!['ona','pere'].includes(id))
+  if(square.length||plan.slot===1)visitAt('avenue','Vila de Gràcia · '+(square.length?'У клуба и киоска':'Ночная прогулка'),square,rec())
+  if(plan.outside.includes('pere'))visitAt('avenue','Лес-Кортс · На прогулке',['pere'],{x:-3.52,z:-5.74,yaw:Math.PI})
+  if(plan.outside.includes('ona'))visitAt('avenue','К стадиону · С альбомом',['ona'],{x:-3.12,z:-41.83,yaw:Math.PI})
+ }
+ show()
+}
+function residents(){
+ choices.replaceChildren();$('title').textContent='Знакомства'
+ const note=document.createElement('p')
+ note.textContent='Подойди и задержись на секунду. Ответь и загляни ещё раз. В этой прогулке знакомства сохраняются в браузере.'
+ note.style.gridColumn='1/-1';choices.append(note)
+ for(const [label,x,z,story] of [
+  ['Ким · киоск',.39,-29.41],['Бьель · клуб',-4.26,-29.22],
+  ['Пере · прогулка',-3.52,-5.74],['Она · художница',-3.12,-41.83],
+  ['Марк · у клуба',-3.08,-29.51,'chat'],['Пау · газета',-2.21,-30.29,'reader'],
+  ['Нил · курьер',-.47,-29.97]
+ ]){
+  button(choices,label,()=>{
+   atHour(17);sample='gather';previewStory=story;lite=false
+   enter('avenue','bar',false,{x,z,yaw:Math.PI})
+  })
+ }
+}
+$('mode').onclick=()=>{
+ modal('Квартал кулес')
+ button(choices,'В пути',journeys,true).style.gridColumn='1/-1'
+ button(choices,'День жителей',daily,true).style.gridColumn='1/-1'
+ button(choices,'Знакомства',residents,true).style.gridColumn='1/-1'
+ const note=document.createElement('p');note.textContent='Демонстрация. Соперник, время и счёт условные.';note.style.gridColumn='1/-1';choices.append(note)
+ for(const [value,text] of Object.entries(stages)){
+  const b=button(choices,text,()=>{atHour(value==='morning'?8:17);phase=value==='morning'?'dawn':value==='quiet'?'day':'night';previewStory=undefined;sample=value;enter('avenue','bar',false,rec())},sample===value)
+  b.style.gridColumn='1/-1'
+ }
+ const heading=document.createElement('strong')
+ heading.textContent='Посмотреть момент';heading.style.cssText='grid-column:1/-1;margin:15px 4px 9px'
+ choices.append(heading)
+ for(const [story,label] of [['friends','Дай пять'],['clap','С шарфом'],['chat','Разговор'],['paper','У прилавка'],['share','Читают вместе']]){
+  const b=button(choices,label,()=>{
+   atHour(17);previewStory=story;sample='gather';lite=false
+   const at=rec()
+   if(story==='share')at.x=-1.41
+   enter('avenue','bar',false,at)
+  })
+  if(story==='share')b.style.gridColumn='1/-1'
+ }
+}
+function street(n){
+ $('mode').hidden=n<4||n>5
+ $('mode').textContent='Демо · '+({quiet:'Будни',morning:'Утро',kickoff:'Игра',gather:'До игры',final:'Победа',loss:'Поражение',draw:'Ничья'}[sample])
+
+ row=n;$('heading').textContent=districts[n>>1];footer.replaceChildren()
+ if(n>0)button(footer,'↓ Назад',()=>engine.stroll(1))
+ for(let i=n*2;i<n*2+2;i++)button(footer,places[i].short,()=>engine.go(i))
+ button(footer,n===7?'К стадиону':'Дальше ↑',()=>engine.stroll(-1),true)
+}
+function visit(i,explicit){
+ if(room==='avenue'){
+  if(explicit)queueMicrotask(()=>enter(places[i].id))
+  else say('Рядом · '+places[i].name)
+  return
+ }
+ if(room==='hall'){
+  say('Кубок · '+[1992,2006,2009,2011,2015][i])
+  const back=button(footer,'Отойти',()=>{engine.resume();back.remove()},true);return
+ }
+ if(room==='kiosk'&&i===0&&explicit){
+  modal('Diari 1899')
+  demoIssue().then(edition=>{
+   if(!menu.open||room!=='kiosk')return
+   const page=document.createElement('article');page.style.cssText='grid-column:1/-1;text-align:center;border:1px solid #bf975c;border-radius:12px;padding:15px;background:#701637'
+   for(const [tag,value] of [['small','ДЕМО · УСЛОВНЫЙ МАТЧ'],['h2',edition.headline],['b',edition.fixture],['p',sample==='gather'?edition.main:'Vila de Gràcia']]){
+    const e=document.createElement(tag);e.textContent=value;page.append(e)
+   }
+   choices.append(page)
+  })
+  return
+ }
+ const [label,title,target]=links[room][i]
+ if(explicit&&target){queueMicrotask(()=>enter(target));return}
+ say(target?title:label+' · В прогулке доступен осмотр локации')
+ engine?.resume()
+}
+async function enter(id,place=id==='avenue'?origin:id,returning=false,restore){
+ if(busy)return;busy=true
+ if(menu.open)menu.close()
+ engine?.dispose();engine=null;room=id;origin=place;footer.replaceChildren()
+ $('mode').hidden=true;$('return').hidden=id==='avenue';$('heading').textContent=names[id]||'Барселона'
+ const old=$('world'),canvas=old.cloneNode(false);delete canvas.dataset.ready;old.replaceWith(canvas);canvas.style.opacity=1
+ try{
+ const {start}=await import(moduleUrl('engine.js'))
+ let world
+ if(id==='avenue'){
+  const {avenue}=await import(moduleUrl('avenue.js'))
+  world=avenue(places,origin,phase,street,{profile:'preview-walk',journey,preview:previewStory,...preview(),returning:returning?place:'',works:works.map(a=>({...a,src:assets['art/'+a.slug+'.png']})),onArt(i){modal(works[i].title);const im=new Image();im.src=assets['art/'+works[i].slug+'.png'];im.alt=works[i].title;im.style.gridColumn='1/-1';choices.append(im)},onAction:()=>say('Готово · Можно нажать ещё раз')})
+  previewStory=undefined
+ }else if(id!=='hall'){
+  const {grounds}=await import(moduleUrl('grounds.js'))
+  const labels=links[id].map(v=>v[0])
+  const edition=await demoIssue()
+  world=grounds(id,[{label:'CULER',num:'★'}],labels,{profile:'preview-walk',journey,hour,story:preview().story,calendar:{phase,demo:true,away:journey.away,todayGame:sample!=='quiet'},issue:edition.fixture,headline:edition.headline,celebrate:!!edition.win,matchday:sample==='gather',afterGame:edition.stage==='final',score:edition.stage==='final'?edition.main:'1899',game:edition.match,time:sample==='gather'?edition.main:'CAMP NOU',owner:'CULER',number:'★',kit:'1899',prizes:[],decor:[],scouts:[],medals:0,displaySigns:[],level:1,selected:0})
+  for(const [i,label] of labels.entries())button(footer,label,()=>engine.go(i))
+ }else [1992,2006,2009,2011,2015].forEach((y,i)=>button(footer,y,()=>engine.go(i)))
+ engine=start(canvas,{world,lite,kit:captainOn?captainKit:null,restore,initial:[],look:{tone:0,style:0},mixer:()=>mixer,open:visit,passage:()=>queueMicrotask(()=>enter(id==='locker'?'tunnel':'field')),failed:()=>say('Не удалось запустить WebGL 2. Открой файл в Edge или Chrome.')})
+ say(id==='avenue'?(journey.note||(place==='bar'?(sample==='quiet'?'':'Условный матч · ')+'Нажми на прилавок или подойди к клубу':hint)):id==='hall'?'Нажми на кубок, чтобы рассмотреть его':'Нажми на пол или выбери точку внизу')
+ engine.follow(follow)
+ delete journey.note
+ canvas.dataset.ready=id
+ }catch(e){clearTimeout(reset);$('tip').textContent='Ошибка запуска · '+e.message;console.error(e)}finally{busy=false}
+}
+enter('avenue',origin,false,demo?rec():undefined)
+</script></html>

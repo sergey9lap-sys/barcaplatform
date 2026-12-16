@@ -1,20 +1,31 @@
+import {promenade} from './pedestrians.mjs?v=1'
+import {barrio} from './barrio.js?v=224'
+import {terraces} from './terraces.js?v=224'
+import {walkers} from './resident-walk.js?v=224'
+import {streetTalk} from './neighbour-talk.js?v=224'
+import {streetBoom,skylineX} from './street-boom.mjs?v=224'
 // A continuous, stylised walk. Facades are baked into the existing scenery batches.
 // Only overhead structures and moving parts need independent transforms.
+import {garden,palmCrown} from './gardens.js?v=224'
 import {streetGuide} from './street-guide.mjs?v=2'
-import {passeig} from './passeig.js?v=1'
-import {frontages,doorstep,jambs} from './frontages.js?v=4'
+import {passeig} from './passeig.js?v=224'
+import {quarter} from './quarter.js?v=224'
+import {edition,kioskFootprint} from './quarter-day.mjs?v=4'
+import {frontages,doorstep,jambs} from './frontages.js?v=10'
 import {pasteUps} from './paste-ups.js?v=3'
 import {approach} from './route.mjs?v=10'
-import {streetSight} from './street-sight.js?v=6'
+import {streetSight} from './street-sight.js?v=224'
 import {streetEntrance,streetPath} from './street-tap.mjs?v=7'
 import {strips,rows,rowEntry,rowAt,centreAt,height,address,stops,streetRoutes,placards,gate as stadiumGate} from './street-plan.mjs?v=5'
-import {neighbourhood} from './street-quarters.js?v=14'
+import {neighbourhood} from './street-quarters.js?v=224'
 import {lookout} from './montjuic.js?v=4'
 import {campNou} from './camp-nou.js?v=4'
-import {streetPaint} from './barcelona-paint.js?v=1'
+import {streetPaint} from './barcelona-paint.js?v=3'
 import {streetObjects} from './street-objects.js?v=7'
 const half=Math.PI/2, sides=[-1,1]
 export function avenue(destinations,start,phase,progress,options={}){
+ const news={...edition(options.calendar||{},options.now),away:!!options.calendar?.away}
+ if(options.calendar)options={...options,fixture:news.fixture,headline:news.headline}
  const spots=destinations.map((d,i)=>({...d,...doorstep(i,centreAt(i>>1),rows[i>>1])}))
  // Base or moving extremity plus clearance for shoulders and boots.
  const stationRadius=[1.12,.91,1.19,.85,1.04,1.14,1.15,.89]
@@ -41,6 +52,8 @@ export function avenue(destinations,start,phase,progress,options={}){
    return put(g,new T.TorusGeometry(r,t,5,16,arc),m,x,y,z)
   }
   function shadow(g,x,z,w,d){flat(g,ao,x,.013,z,w,d).rotation.x=-half}
+  const dress=terraces({...tools,matchDay:options.calendar?.todayGame,paint,group,watch,arch,iron,ivory,glass,cream,wine,azure,leaf,night,phase,news})
+  const citrus=garden(tools,dress.breeze)
   function rail(g,x,y,z,w){
    for(const h of [0,.65])box(g,iron,x,y+h,z,w,.062,.065)
    const n=Math.ceil(w/.21)
@@ -111,6 +124,7 @@ export function avenue(destinations,start,phase,progress,options={}){
     for(const x of [-1.82,0,1.82]){
      box(g,cream,x,y,.08,1.29,2.23,.16)
      box(g,night&&rand()>.46?light:glass,x,y,.17,1.1,2.03,.082)
+     if(!lite)dress.curtains(g,x,y,i+j)
      for(const s of sides){
       const a=x+s*.59
       box(g,iron,a,y,.28,.36,2.02,.13).rotation.y=s*.48
@@ -125,25 +139,30 @@ export function avenue(destinations,start,phase,progress,options={}){
      box(g,ivory,0,y-1.1,.42,5.55,.16,1.15);rail(g,0,y-.99,.96,5.4)
      for(let k=-2;k<=2;k++){
       box(g,wood,k,y-.57,1.07,.77,.23,.24)
-      ball(g,leaf,k,y-.39,1.08,.41,.17,.17)
-      if(!lite)for(let n=-1;n<=1;n++)ball(g,n?wine:gold,k+n*.23,y-.26,1.15,.09)
+      if(lite)ball(g,leaf,k,y-.39,1.08,.41,.17,.17)
+      else dress.windowBox(g,k,y-.46,1.09,i*5+k)
      }
     }
    }
    for(let j=-6;j<=6;j++){
     const c=j%2?(i%2?wine:iron):ivory
     box(g,c,j*.424,3.04,.91,.425,.095,1.67).rotation.x=.34
-    box(g,c,j*.424,2.64,1.69,.424,.31,.075)
+    if(lite)box(g,c,j*.424,2.64,1.69,.424,.31,.075)
+    else dress.valance(g,j*.424,+(j%2!==0))
    }
    for(let j=-3;j<=3;j++)disk(g,j%2?mosaic:cream,j*.84,h+.32,.01,.34,.72,.13,8)
    // A citrus tree in a tiled planter.
    // Senyera draped over a balcony.
    for(let j=0;j<9;j++)box(g,j%2?wine:gold,.89,4.06-j*.136,1.31,1.09,.139,.036)
    const x=i%2?2.5:-2.5
-   fixed(disk(g,mosaic,x,.36,1.38,.42,.72,.59,10));disk(g,wood,x,1.56,1.38,.115,2.1,.076,7)
+   fixed(disk(g,mosaic,x,.36,1.38,.42,.72,.59,10))
    shadow(g,x,1.38,2.59,2.1)
-   for(let n=0;n<5;n++)ball(g,n%2?lime:leaf,x+Math.sin(n*1.5)*.52,2.69+n*.22,1.38+Math.cos(n*1.5)*.44,.72,.78,.65)
-   for(let n=0;n<9;n++)ball(g,orange,x+Math.sin(n*4)*.71,2.35+n*.16,2.01,.115)
+   if(!lite){
+    disk(g,cream,x,.705,1.38,.61,.066,.615,16)
+    disk(g,wood,x,.74,1.38,.55,.016,.55,16)
+    dress.understory(g,x,.75,1.38,i)
+   }
+   citrus(g,x,.71,1.38,2.21,1.13,i)
   }
   function palms(g,i){
    box(g,ivory,0,1.82,-1,6.015,3.92,2)
@@ -159,23 +178,41 @@ export function avenue(destinations,start,phase,progress,options={}){
    fixed(disk(g,mosaic,x,.105,z,.46,.21,.42,10))
    disk(g,wood,x,y/2,z,.21,y,.112,9).rotation.z=.085
    shadow(g,x,z,3,2.64)
-   for(let k=0;k<9;k++){
-    const arm=group(g,x-y*.043,y,z,k*.698)
-    const a=k%2?.25:.69
-    for(let j=0;j<5;j++){
-     const t=(j+.5)/5
-     const frond=put(arm,new T.SphereGeometry(1,6,4),k%2?leaf:lime,0,t*2.8*(a-t*.74),t*2.69)
-     frond.scale.set(.27*Math.sin(t*3.14)+.04,.095,.49)
-     frond.rotation.x=t*1.44-a
+   palmCrown(tools,g,x-y*.043,y,z,2.66,dress.green,lime)
+   if(!lite){
+    dress.understory(g,x,.21,z,i,.74)
+    for(let j=1;j<18;j++){
+     const ring=disk(g,j%3?wood:iron,x-j*y*.085/18+y*.043,j*y/18,z,.224-j*.005,.093,.193-j*.005,9)
+     ring.rotation.z=.09+.12*Math.sin(i+j*2)
+     ring.rotation.y=j*1.24
     }
    }
   }
   scene.background=new T.Color(night?0x172441:0xe9bc9b)
-  scene.fog=new T.Fog(night?0x31304c:0xe1b99d,14,42)
-  const sky=flat(scene,horizon,0,7,-35,112,56)
+  scene.fog=new T.Fog(night?0x292f53:0xdfaf92,11.5,43)
+  // Offset roof terraces beyond the two bends. Keep the horizon in world space.
+  if(!lite){
+   const roofs=[0x334364,0x495576,0x625675].map(c=>stone(night?c:0xb18170))
+   for(const [center,z,offset] of [[-1,-16,-1],[1,-34,1],[4,-53,-1]]){
+    for(const side of sides)for(let k=0;k<6;k++){
+     const x=skylineX(center,side,k)
+     const b=group(root,x,height(z),z-4.8+side*offset*k*.32)
+     const h=7.2+2.5*Math.sin(1.7*k+side*offset)
+     box(b,roofs[k%3],0,h/2,0,2.6,h,2.3)
+     box(b,cream,0,h,0,2.77,.16,2.58)
+     box(b,roofs[(k+1)%3],-.45,h+.45,0,.48,.87,.48)
+     if(k%2)disk(b,iron,.68,h+.54,0,.026,1.26,.026,6)
+     for(const u of [-.63,0,.63])box(b,night&&k%2?light:glass,u,h-.86,1.17,.34,.75,.05)
+    }
+   }
+  }
+  // Surround the lens on both sides, including the manual look range.
+  horizon.side=T.DoubleSide
+  const sky=put(scene,new T.CylinderGeometry(29,29,52,56,1,true,.33,2*Math.PI-.66),horizon,0,7,0)
+  sky.scale.x=-1
   sky.material.depthWrite=false;sky.material.depthTest=false;sky.renderOrder=-10
   const art=pasteUps({...tools,height},works,build,options)
-  const town=neighbourhood({...tools,fixed,works,hang:art.hang,watch,paint,group,arch,ivory,cream,glass,iron,leaf,lime,orange,wine,azure,homes,night})
+  const town=neighbourhood({...tools,citrus,fixed,works,hang:art.hang,watch,paint,group,arch,ivory,cream,glass,iron,leaf,lime,orange,wine,azure,homes,night})
   build.groundPoint=town.groundPoint
 
   const svg=options.chart
@@ -208,7 +245,7 @@ export function avenue(destinations,start,phase,progress,options={}){
   for(const [i,p] of spots.entries()){
    const side=i%2?1:-1,q=i===12?2:i>>2
    const g=group(root,centreAt(i>>1)+side*([5.6,5.02,5.85,6.52][q]+(i%4<2?.14:0)),height(p.z),p.z,-side*half)
-   watch(g)
+   if(lite)watch(g);else dress.facade(g,i,q)
    ;[stadium,gothic,casa,palms][q](g,i)
    box(g,q===1?blocks:slate,0,-.23,-.72,6.05,.58,1.67)
    if(q===3){
@@ -216,9 +253,29 @@ export function avenue(destinations,start,phase,progress,options={}){
     box(g,cream,0,.028,1.68,6.04,.056,.2)
    }
   }
-  const fronts=frontages({...tools,fixed,watch,group,height,sign,cream,iron,azure,wine,ivory,glass},spots,entrance)
+  const outside=[],traffic=promenade(routes)
+  const talk=build.talk=lite?null:streetTalk(T,options.profile,false,options.story)
+  const streetLife=quarter({...tools,traffic,talk,outside,group,arch,ivory,iron,wine,azure,height,shadow,paint,watch,news,routes,preview:options.preview})
+  const fronts=frontages({...tools,shopHem:dress.shopHem,canvas:paint.canvas,dusk:night||phase==="gold",streetLife,fixed,watch,group,height,sign,cream,iron,azure,wine,ivory,glass},spots,entrance)
+  build.bike=streetLife.bike
   build.door=fronts.open
-  const gate=above(-1.56)
+  build.pull=fronts.handle
+  const commute=walkers({...tools,traffic,talk,group,height,shadow,spots,routes,fronts,options,outside})
+  if(!lite){
+   // Cast iron drain covers and alternating patches of repaired pavement.
+   for(let i=0;i<rows.length;i++){
+    const x=centreAt(i)+(i%2?-1:1)*.88,z=rows[i]+.87
+    const cover=group(root,x,height(z)+.013,z,.19*i)
+    disk(cover,iron,0,0,0,.253,.018,.253,16)
+    disk(cover,slate,0,.013,0,.214,.013,.214,16)
+    for(let j=-2;j<=2;j++)box(cover,iron,j*.067,.021,0,.028,.016,.32-.039*Math.abs(j))
+    for(let j=0;j<3;j++){
+     const l=group(root,x+1.24-.27*j,height(z)+.032,z+.61)
+     ball(l,j%2?leaf:orange,0,0,0,.042,.009,.076).rotation.y=i*1.87+j*1.24
+    }
+   }
+  }
+  const gate=watch(above(-1.56))
   box(gate,ink,0,5,0,11.93,1.33,.52)
   flat(gate,sign(options.fixture||'BARÇA · 1899','#09152f','#ffe39a',options.headline||'LES CORTS'),0,5,.28,5.82,1.31)
   for(const s of sides){
@@ -227,7 +284,7 @@ export function avenue(destinations,start,phase,progress,options={}){
    for(let j=0;j<3;j++)for(let k=0;k<5;k++)box(root,light,s*(5.67+.34*k),9.24+j*.34,-4.56,.29,.26,.13)
   }
   // A raised stone gallery over the alley, with perforated tracery.
-  const bridge=above(-19.92)
+  const bridge=watch(above(-19.92))
   bridge.position.y+=.48
   // Set the stonework into the walls and carry the deck on paired piers.
   for(const s of sides){
@@ -266,7 +323,7 @@ export function avenue(destinations,start,phase,progress,options={}){
    for(const s of sides)box(line,iron,s*2.84,5.23,0,5.79,.04,.04).rotation.z=s*.16
    for(let j=-7;j<=7;j++){
     const x=j*.73,y=4.78+Math.abs(x)*.161
-    const flag=disk(line,[wine,azure,ivory,gold][(j+7)%4],x,y-.37,0,.015,.72,.39,4)
+    const flag=disk(line,dress.cloth[(j+7)%4],x,y-.37,0,.015,.72,.39,4)
     flag.scale.z=.1
    }
   }
@@ -284,7 +341,8 @@ export function avenue(destinations,start,phase,progress,options={}){
   }
   lookout({...tools,root:group(ridge,0,0,-11),group,paint,ivory,cream,arch,rand,night})
   campNou({...tools,root:ridge,group,paint,ivory,iron,wine,azure,leaf,night})
-  const life=passeig({...tools,group,arch,ivory,wine,azure,height,shadow})
+  const people=barrio({...tools,traffic,talk,group,height,shadow,ivory,wine,news,routes})
+  const life=passeig({...tools,traffic,talk,outside,group,arch,ivory,wine,azure,height,shadow})
   const state=streetObjects({...tools,fixed,watch,height,view:build,group,paint,ivory,iron,wine,azure,leaf,arch,shadow},stations,options)
   options.onInit?.(state.values.slice())
   build.activate=state.activate
@@ -295,18 +353,30 @@ export function avenue(destinations,start,phase,progress,options={}){
    const mural=art.pick(ray,pos)
    if(i>=0&&(mural<0||spots[i].z>works[mural].z))return {door:i}
    if(mural>=0)return {art:mural}
+   const door=streetLife.pick(ray,pos)
+   if(door>=0)return {door}
    const k=state.pick(ray,pos)
    if(k>=0&&(offset>=0||stations[k].z+.59<=pos.z))return {station:k}
+   if(Math.abs(cam.rotation.y)>.13){
+    const q=town.groundPoint(ray)
+    if(q&&Math.hypot(q.x-pos.x,q.z-pos.z)<11&&routes.clear(pos,q))return {path:[{x:q.x,z:q.z}]}
+   }
    return {path:streetPath(routes,pos,town.groundPoint(ray),ray.ray,offset)}
   }
   let row=-1,zone=""
   build.ambient=(pos,target,time,motion)=>{
-   sky.position.set(pos.x,9+pos.y,pos.z-38)
+   sky.position.set(pos.x,8+pos.y,pos.z)
+   dress.update(pos,time,motion)
    const area=address(pos)
    if(area!==zone){zone=area;options.onArea?.(area)}
    const n=rowAt(pos.z)
    if(n!==row){progress(n);row=n}
-   life(pos,time,motion);art.update(pos);fronts.update(pos,time,motion)
+   traffic.begin(pos)
+   commute(pos,time,motion)
+   streetLife.update(pos,time,motion)
+   life(pos,time,motion)
+   people(pos,time,motion)
+   art.update(pos);fronts.update(pos,time,motion)
    state.update(pos,time,motion,row,zone)
   }
  }
@@ -316,10 +386,10 @@ export function avenue(destinations,start,phase,progress,options={}){
   const setback=(palm?6.52:5.85)+(i%4<2?.14:0)
   return {x:centreAt(i>>1)+s*(setback-(palm?2.18:1.38)),z:p.z+(palm?2.51:2.5),r:palm?.71:1.01}
  })
- const obstacles=[...stations,...placards,...trees,...spots.flatMap(jambs)]
+ const obstacles=[...kioskFootprint,...stations,...placards,...trees,...spots.flatMap(jambs)]
  const routes=streetRoutes([...spots,...obstacles])
  const index=Math.max(0,spots.findIndex(x=>x.id===start))
  const arrival=options.returning==='camp'?stops.camp:options.returning===start?approach(spots[index],index):rowEntry(index>>1)
- return Object.assign(build,{guide:streetGuide(routes),works,artStops:works.map(({x,z,offset})=>({x:x+offset,z:z+1.94})),onArt:options.onArt,onDoor:options.onDoor,spots,stations,obstacles,routes,height,rowAt,rowEntry,centreAt,stops,gate:stadiumGate,outdoor:true,avenue:true,phase,
+ return Object.assign(build,{news,boom:streetBoom(),guide:streetGuide(routes),works,artStops:works.map(({x,z,offset})=>({x:x+offset,z:z+1.94})),onArt:options.onArt,onDoor:options.onDoor,spots,stations,obstacles,routes,height,rowAt,rowEntry,centreAt,stops,gate:stadiumGate,outdoor:true,avenue:true,phase,
   entry:arrival})
 }

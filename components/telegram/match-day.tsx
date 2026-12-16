@@ -1,4 +1,5 @@
 "use client";
+import {calendar} from './city/calendar';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import type {State,Game} from '@/lib/telegram/types';
@@ -15,10 +16,9 @@ const recent=(s:State)=>s.matches.filter(m=>m.status==='finished').sort((a,b)=>t
 
 export function DayPanel({s,api,photo}:Props&{photo:string}){
  const now=s.serverTime,last=recent(s)[0];
- const fixtures=s.matches.filter(m=>m.reviewed&&m.status==='upcoming').sort((a,b)=>time(a)-time(b));
- const live=fixtures.find(m=>time(m)<=now&&now-time(m)<180*60000);
- const next=fixtures.find(m=>time(m)>now&&m.id===s.activeMatch)||fixtures.find(m=>time(m)>now);
- const m=live||(last&&now-time(last)<18*3600000&&(!next||time(next)-now>86400000)?last:next||last);
+ const {live,next,game}=calendar(s.matches,now,s.activeMatch)
+ const m=game||last
+ const wager=s.wagers.find(w=>w.match_id===m?.id)
  const picks=s.entries.filter(e=>e.match_id===m?.id),saved=(k:string)=>picks.some(e=>e.kind===k);
  const steps=[['prediction','Дать прогноз'],['lineup','Собрать состав'],['fantasy','Выбрать тройку']];
  const todo=steps.filter(([k])=>!saved(k)),done=m?.status==='finished',url='/matches/'+m?.id;
@@ -44,7 +44,7 @@ export function DayPanel({s,api,photo}:Props&{photo:string}){
  s.hub?.book?.pending?.length?['/club?tab=career#match-prints','Забрать билет']:
  s.hub?.ready?.length?['/profile?tab=tasks','Забрать награды']:
  s.hub?.free>0&&s.hub.collected.length<82?['/club?tab=career#bv-album','Выбрать карточку']:null;
- const [path,label]=!m?['/matches','Календарь']:done?(m.settledAt&&picks.length?['/journey?match='+m.id,'Мои итоги']:m.id===s.ratingMatch&&!m.gradingClosed?['/ratings','Оценить игроков']:[url,'Разбор матча']):complete&&bonus?bonus:live||!todo.length?[url,'Открыть матч']:nextAction[0]==='fantasy'?['/fantasy?match='+m.id,nextAction[1]]:[url+'?tab='+nextAction[0],nextAction[1]];
+ const [path,label]=!m?['/matches','Календарь']:done?(m.settledAt&&(picks.length||wager)?['/journey?match='+m.id,'Мои итоги']:m.id===s.ratingMatch&&!m.gradingClosed?['/ratings','Оценить игроков']:[url,'Разбор матча']):complete&&bonus?bonus:live||!todo.length?[url,'Открыть матч']:nextAction[0]==='fantasy'?['/fantasy?match='+m.id,nextAction[1]]:[url+'?tab='+nextAction[0],nextAction[1]];
  return <><section className="bv-day">
  {!s.hub?.lite&&<MediaImage className="bv-day-photo" src={photo} alt="" width="1200" height="978" fetchPriority="high"/>}
  <div><small>{live?'Матч-центр':done?'После свистка':m?'Ближайший матч':'Клуб'} · {m?.competition||'1899'}</small>
@@ -55,7 +55,10 @@ export function DayPanel({s,api,photo}:Props&{photo:string}){
  <b>{['Счёт','Состав','Фэнтези'][i]}</b><span>{saved(k)?'✓ '+(i===0&&entry?entry.homeScore+':'+entry.awayScore:'Принято'):drafts[k]?'Черновик '+drafts[k]:'Выбрать'}</span></Link>)}</nav>:null}
  {complete&&<p className="bv-earned">Все три прогноза приняты. После расчёта — серебряный билет. За точный счёт — бриллиантовый.</p>}
  {done&&picks.length>0&&<p>{m.settledAt?'Ваши результаты готовы':'Ждём расчёта'} · {picks.filter(p=>steps.some(([k])=>p.kind===k)).length} из 3 прогнозов</p>}</>:<h1>Барселона</h1>}
- <Button asChild><Link href={path}>{!done&&!live&&nextAction&&drafts[nextAction[0]]?["Продолжить прогноз","Продолжить состав","Продолжить фэнтези"][steps.indexOf(nextAction)]:label} →</Link></Button></div></section>
+ <Button asChild><Link href={path}>{!done&&!live&&nextAction&&drafts[nextAction[0]]?["Продолжить прогноз","Продолжить состав","Продолжить фэнтези"][steps.indexOf(nextAction)]:label} →</Link></Button>
+ {m&&(wager||!live&&!done)&&<Link className="bv-stake-link" href={url+'?tab=wager'}>{wager?'Моя ставка · '+wager.stake+(wager.settled?' · выплата '+wager.payout:' монет'):'Ставка на монеты'} →</Link>}
+ {(live||done)&&next&&<Link className="bv-stake-link" href={'/matches/'+next.id}>Далее · {next.home} — {next.away} →</Link>}
+ </div></section>
  {live?<MatchPulse m={live} s={s} api={api}/>:null}
  </>;
 }

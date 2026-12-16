@@ -1,87 +1,113 @@
+import {supporterFactory} from './locals.js?v=224'
+import {pigeon} from './pigeon.mjs?v=1'
 // Local street traffic. Each figure stays in a clear band of the cross street.
 export function passeig(t){
  const {scene,group,box,ball,disk,arch,ink,wood,stone,ivory,wine,azure,gold,height,shadow,lite}=t
  if(lite)return ()=>{}
- const skin=stone(0xce8554),denim=stone(0x35405b),grey=stone(0x8993a0)
+ const supporter=supporterFactory(t.track),denim=stone(0x35405b),grey=stone(0x8993a0)
  const actors=[]
- function passer(x,z,range,top,cycle=false){
+ function passer(x,z,range,style){
   const g=group(scene,x,height(z),z)
-  const rider=group(g,0,cycle?.14:0,0)
-  shadow(g,0,0,cycle?2.3:1.36,1)
-  const body=group(rider,0,.82,0)
-  disk(body,top,0,.27,0,.196,.58,.241,9)
-  disk(body,ivory,0,.53,0,.22,.06,.2,9)
-  ball(body,skin,0,.77,0,.185,.222,.185)
-  ball(body,cycle?gold:ink,-.025,.89,0,.202,.14,.19)
-  box(body,top,.167,.89,0,.18,.03,.285)
-  box(body,skin,.177,.74,0,.066,.062,.08)
-  const arms=[],legs=[],wheels=[]
-  for(const d of [-1,1]){
-   const arm=group(body,0,.445,d*.217)
-   disk(arm,top,0,-.076,0,.076,.23,.088,7)
-   disk(arm,skin,0,-.31,0,.05,.276,.071,7)
-   arms.push(arm)
-   const leg=group(rider,0,0,d*.102)
-   disk(leg,denim,0,-.175,0,.083,.43,.104,7)
-   const shin=group(leg,0,-.39,0)
-   disk(shin,denim,0,-.164,0,.056,.344,.087,7)
-   ball(shin,ivory,.046,-.356,0,.135,.065,.076)
-   legs.push({leg,shin,d})
-  }
-  if(cycle){
-   for(const s of [-1,1]){
-    const wheel=group(g,s*.53,.343,0)
-    arch(wheel,ink,0,0,0,.311,.031,Math.PI*2)
-    for(let k=0;k<3;k++)box(wheel,grey,0,0,0,.6,.012,.012).rotation.z=k*Math.PI/3
-    wheels.push(wheel)
-    box(g,ivory,s*.268,.39,0,.55,.046,.04).rotation.z=.18*s
-    box(g,gold,s*.268,.62,0,.78,.048,.048).rotation.z=-.75*s
-   }
-   box(g,ink,.5,.78,0,.042,.91,.042).rotation.z=.09
-   box(g,ink,.46,1.2,0,.046,.045,.52)
-   box(g,ink,0,.92,0,.34,.06,.14)
-   body.rotation.z=-.31
-  }
+  const rider=group(g,0,0,0)
+  shadow(g,0,0,1.36,1)
+  rider.rotation.y=Math.PI/2
+  const rig={}
+  const walk=supporter(rider,style,{rig})
+  t.talk.add(style,g,2.18)
+  let clock=0,last=0,turn=0
+  const actor={}
   actors.push((p,time)=>{
-   g.visible=p.z>z-5&&p.z<z+19&&Math.abs(p.x-x)<range+11
+   g.visible=t.outside.includes(style)&&p.z>z-5&&p.z<z+19&&Math.abs(p.x-x)<range+11
    if(!g.visible)return
-   const phase=time*(cycle?.23:.28)+x
+   const social=t.talk.signal(style)
+   const dt=Math.max(0,Math.min(.08,time-last));last=time
+   const tempo=style==='pere'?.215:.286
+   // Pere pauses at the end of his walk. Ona lingers to sketch.
+   const phase=clock*tempo+x+(style==='pere'?1.9:1.04)
+   const habit=style==='pere'?Math.max(0,-Math.sin(phase)*5-4):Math.max(0,Math.sin(phase)*6-5)
+   const rate=social?0:1-.86*habit
+   if(!actor.waiting)clock+=dt*rate
    const v=Math.cos(phase),at=x+range*Math.sin(phase)
    // Veer around a stationary or approaching visitor.
-   const dz=z-p.z,avoid=Math.max(0,1-Math.hypot((at-p.x)*.43,dz)/1.3)
-   const street=z+(dz>=0?1:-1)*avoid*avoid
-   g.position.set(at,height(street),street)
-   g.rotation.y=Math.atan2(Math.sin(phase)*.16,v)
-   const stride=(at-x)*(cycle?4.1:5.2)
-   body.position.y=.82+.024*Math.cos(2*stride)
-   for(const [j,{leg,shin,d}] of legs.entries()){
-    const f=d*Math.sin(stride),pedal=cycle?d*Math.cos(stride):0
-    leg.position.y=body.position.y
-    leg.rotation.z=cycle?.69+f*.35:.42*f
-    shin.rotation.z=cycle?-1.16+.4*pedal:-.39*Math.max(0,d*Math.cos(stride))
-    arms[j].rotation.z=cycle?1.03:-.4*f
+   const {point,moved}=t.traffic.place(actor,{x:at,z},v<0?-Math.PI/2:Math.PI/2,dt)
+   const street=point.z
+   g.position.set(point.x,height(street),street)
+   const target=social?Math.atan2(p.x-point.x,p.z-street)-Math.PI/2:Math.atan2(Math.sin(phase)*.16,v)
+   turn+=Math.atan2(Math.sin(target-turn),Math.cos(target-turn))*(dt?1-Math.exp(-dt*8):1)
+   g.rotation.y=turn
+   // Integrate distance in the direction of travel so return trips keep a forward gait.
+   walk(time,actor.travel*Math.PI/.568,Math.min(1,moved/(dt||1)))
+   const nod=social?.reply||0
+   const hello=social?.hello||0
+   if(style==='pere'){
+    rig.torso.rotation.x+=.095
+    rig.head.rotation.x+=.19*nod-.18*habit
+    rig[1](.205,.972,.214,Math.max(social?.known?hello:0,nod))
+    rig[-1](-.182,.31,.243,social?.known?0:hello)
+   }else{
+    rig.head.rotation.x+=.22*nod-.22*habit
+    rig[-1](-.217,.147,.26)
+    rig[1](.32+.086*Math.sin(time*8),.787,.249,Math.max(hello,nod))
+    if(!social)rig[1](.223,.521,.4,habit)
    }
-   for(const w of wheels)w.rotation.z=-at/.311
   })
  }
- passer(-2.3,-7.14,3.95,wine)
- passer(6,-25.15,5.65,azure,true)
- passer(-6.1,-43.14,4.12,ivory)
- for(const [x,z] of [[4.8,-8.6],[5.4,-8.2],[-4,-25.5],[-4.6,-25.8],[5,-44],[5.5,-44.3]]){
-  const g=group(scene,x,height(z),z)
-  shadow(g,0,0,.72,.48)
-  ball(g,grey,0,.15,0,.19,.13,.13)
-  ball(g,denim,.135,.275,0,.081,.096,.077)
-  box(g,gold,.217,.27,0,.058,.035,.034)
-  const wings=[-1,1].map(d=>ball(g,denim,-.05,.165,d*.104,.167,.056,.055))
-  actors.push((p,time)=>{
-   g.visible=p.z>=z-4&&p.z<z+13&&Math.abs(p.x-x)<10
-   if(!g.visible)return
-   const f=Math.max(0,1-Math.hypot(p.x-x,p.z-z)/2.6)
-   g.position.y=height(z)+1.95*f+.085*Math.max(0,Math.sin(x+time*4))
-   g.rotation.y=x+.55*Math.sin(time+x)
-   wings.forEach((w,i)=>{w.rotation.x=(i?1:-1)*f*1.2*Math.sin(time*20)})
+ passer(-2.3,-7.14,3.95,'pere')
+ passer(-6.1,-43.14,4.12,'ona')
+ const plum=stone(0x665075),teal=stone(0x23615d),feet=stone(0xb85b4c)
+ const flock=[[4.8,-8.7],[5.55,-7.77],[-4,-26.45],[-4.85,-25.52],[5,-44.48],[5.76,-43.55]]
+ for(const [j,[x,z]] of flock.entries()){
+  const fly=pigeon(x,z,j),root=group(scene,x,height(z),z)
+  const shade=group(root,0,0,0)
+  shadow(shade,0,0,.69,.44)
+  const body=group(root,0,.175,0)
+  ball(body,grey,0,0,0,.179,.114,.106)
+  ball(body,teal,.105,.063,0,.084,.104,.077)
+  const head=group(body,.106,.063,0)
+  ball(head,plum,.02,.04,0,.078,.076,.071)
+  ball(head,denim,.04,.092,0,.076,.071,.067)
+  box(head,gold,.124,.084,0,.071,.026,.029).rotation.z=-.15
+  const tail=ball(body,denim,-.184,.003,0,.117,.027,.079)
+  const wings=[],legs=[]
+  for(const d of [-1,1]){
+   ball(head,gold,.071,.102,d*.057,.016)
+   ball(head,ink,.073,.102,d*.063,.011)
+   const leg=group(body,0,-.081,d*.044)
+   box(leg,feet,0,-.043,0,.016,.088,.016)
+   box(leg,feet,.018,-.083,0,.061,.014,.021)
+   legs.push(leg)
+   const shoulder=group(body,.041,.042,d*.064)
+   const wing=group(shoulder,0,0,0)
+   ball(wing,grey,-.036,0,d*.104,.096,.037,.132)
+   ball(wing,denim,-.076,-.004,d*.225,.073,.024,.119)
+   ball(wing,ink,-.05,.019,d*.164,.085,.015,.016)
+   wings.push({shoulder,wing,d})
+  }
+  let last
+  actors.push((p,time,motion)=>{
+   const dt=time-(last??time);last=time
+   root.visible=p.z>=z-5&&p.z<z+15&&Math.abs(p.x-x)<15
+   // Finish a takeoff even if the player runs out of sight.
+   const s=fly(p,dt,motion)
+   if(!root.visible)return
+   const slope=(height(s.z+.1)-height(s.z-.1))*5
+   root.position.set(s.x,height(s.z),s.z)
+   shade.rotation.x=-Math.atan(slope)
+   shade.scale.setScalar(1-.59*Math.min(1,s.lift/2))
+   body.position.y=.175+s.lift-.01*s.peck
+   body.rotation.set(s.bank,s.yaw,s.pitch-.48*s.peck,'YZX')
+   head.rotation.z=-.91*s.peck-.52*s.pitch
+   tail.rotation.z=-.12-.29*s.spread+.12*s.peck
+   for(const leg of legs){
+    leg.position.x=.081*Math.sin(body.rotation.z)*-1
+    leg.rotation.z=-1.32*Math.min(1,s.lift*2)-body.rotation.z
+   }
+   for(const {shoulder,wing,d} of wings){
+    shoulder.rotation.x=-d*s.flap
+    wing.rotation.y=-d*(1.3-1.26*s.spread)
+    wing.scale.z=.76+.24*s.spread
+   }
   })
  }
- return (p,time,motion)=>{for(const animate of actors)animate(p,motion?time:0)}
+ return (p,time,motion)=>{for(const animate of actors)animate(p,motion?time:0,motion)}
 }

@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import type {State,Game} from '@/lib/telegram/types'
 import {debate} from '@/lib/telegram/city-debate.mjs'
 import {assetPath} from '@/lib/asset-path'
+import {WalkMoments} from './moments'
 import {actions,people,date,decor,fixture} from './calendar'
 import {rooms3D,roomPath} from './rooms'
 import {Lockers,Seat} from './season-match'
@@ -10,7 +11,7 @@ import {Desk,Archive} from './season-history'
 import {Scouts} from './season-scout'
 import './season.css'
 
-export default function Season({room,s,api,go,refresh,cal,visit,layout,items,issue,tune,showBook,exitPitch,vantage,wear,openWalk}:any){
+export default function Season({perform,room,s,api,go,refresh,cal,visit,layout,items,issue,tune,showBook,exitPitch,vantage,wear,openWalk}:any){
  const [book,read]=useState<any>(null),[club,files]=useState<any>(null)
  const [busy,wait]=useState(false),[notice,report]=useState(''),[again,retry]=useState(0)
  const [slot,choose]=useState(0),[tab,pick]=useState(0),[camera,change]=useState(-1)
@@ -21,7 +22,7 @@ export default function Season({room,s,api,go,refresh,cal,visit,layout,items,iss
  const lock=useRef(false)
  const [now,setNow]=useState(s.serverTime)
  const {game:g,latest}=cal
- const who=people[room],match=s.matches.find((m:Game)=>m.id===s.activeMatch)
+ const who=people[room],match=cal.game||cal.next
  const game=tab&&latest?latest:match||g||latest
  const [failed,fail]=useState(false)
  useEffect(()=>{
@@ -116,6 +117,7 @@ export default function Season({room,s,api,go,refresh,cal,visit,layout,items,iss
  {who&&<div className="sq-quote"><strong>{who[0]}</strong><p>{who[1]}</p></div>}
  {failed?<button onClick={()=>retry(again+1)}>Не удалось открыть дневник. Повторить</button>:!book?<p>Открываем дневник…</p>:Body()}
  {notice&&<p role="status">{notice}</p>}
+ {!visit&&perform&&<WalkMoments room={room} user={s.user.id} day={cal.today} perform={perform} go={go}/>}
  <button className="sq-walk" onClick={openWalk}>Пройти по кварталу →</button>
  </div>
 }

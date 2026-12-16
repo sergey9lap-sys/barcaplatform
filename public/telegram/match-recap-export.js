@@ -23,6 +23,10 @@ export async function download({kind,data,players,name,badges={}}){
    if(kind==='fantasy'){for(const [j,p] of (item?.fantasy||[]).entries()){const left=78+j*310;face(x,photos.get(p.id),left,top+68,62);text(x,players.find(a=>a.id===p.id)?.name||'Игрок',left,top+166,22,'#fff',700,288);text(x,`${p.points} очков${p.captain?' · капитан ×2':''}`,left,top+202,21,'#c5d5ed',500,288);}if(!item)text(x,'Тройка не сохранялась',78,top+100,25,'#c5d5ed');}
   }
   text(x,`${data.coins} монет за результат`,54,1055,34,'#fff',750);text(x,`+${data.xp} опыта за матч`,54,1103,30,'#edbdd1',700);text(x,`За первые сохранения отдельно: ${data.entryCoins} монет`,54,1143,22,'#c6d5ed');
+  if(data.wager){
+   const w=data.wager,net=(w.payout||0)-w.stake
+   text(x,'Ставка −'+w.stake+'   /   выплата '+(w.payout||0)+'   /   итог '+(net>0?'+':'')+net,54,1234,23,'#ffda91',700,955)
+  }
   const ranks=data.items.filter(i=>i.rank).map(i=>`${i.label}: #${i.rank.rank}`).join(' · ');text(x,ranks||'Место в лиге — после первого расчёта',54,1190,22,'#c6d5ed');
  }else{
   panel(x,54,410,972,150);text(x,'Прогнозы болельщиков',78,450,27,'#e9b8ce',700);const total=data.prediction.total;for(const [i,key] of ['home','draw','away'].entries())text(x,`${[m.home,'Ничья',m.away][i]} ${total?Math.round(data.prediction.counts[key]/total*100):0}%`,78+i*310,508,24,'#fff',650,290);

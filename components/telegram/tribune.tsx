@@ -33,7 +33,7 @@ export function RewardDesk({s,api,refresh,full=false,insideCareer=false}:Props&{
  return <section className="bv-desk" aria-label="Центр наград">
  <header><Gift size={22}/><div><strong>{ready.length?'Награды · '+ready.length:choice.length||first?'Выберите подарок':'Мои награды'}</strong>
  {ready.length>0&&<p>Сейчас · {ready[0].title}{ready[0].coins?' · +'+ready[0].coins+' монет':''}{ready[0].xp?' · +'+ready[0].xp+' XP':''}{ready.length>1?' и ещё '+(ready.length-1):''}</p>}</div></header>
- {!!ready.length&&<><Button disabled={busy} onClick={()=>take({action:'collect'})}>{busy?'Получаем…':'Забрать всё'}</Button>
+ {!!ready.length&&<><p>В доступных наградах · {ready.reduce((n:number,a:any)=>n+(a.coins||0),0)} монет · {ready.reduce((n:number,a:any)=>n+(a.xp||0),0)} XP</p><Button disabled={busy} onClick={()=>take({action:'collect'})}>{busy?'Получаем…':'Забрать всё'}</Button>
  <details><summary>Что внутри</summary>{ready.map((a:any,i:number)=><p key={i}>{a.title}{a.coins?' · +'+a.coins+' мон.':''}{a.xp?' · +'+a.xp+' XP':''}</p>)}</details></>}
  {msg&&<div role="status">{msg}{!!receipt.length&&<details><summary>Получено · {receipt.length}</summary>{receipt.map((t,i)=><p key={i}>{t}</p>)}</details>}</div>}
  {first&&<Link href="/club?tab=career#first-star">Первый вызов · выбрать игрока →</Link>}
@@ -107,7 +107,7 @@ export function House({s,api,refresh}:Props){
   return()=>cancelAnimationFrame(frame)
  },[editWall]);
  useEffect(()=>{link(h.openCode?location.origin+assetPath('/profile')+'?tab=friends&visit='+h.openCode:'')},[h.openCode]);
- useEffect(()=>{let alive=true;visit(null);report('');if(code)api('hub',{action:'visit',code}).then(r=>{if(alive)visit(r.result)}).catch(e=>{if(alive)report(e.message)});return()=>{alive=false}},[code,api]);
+ useEffect(()=>{let alive=true;visit(null);report('');if(code)api('hub',{action:'visit',code}).then(r=>{if(alive)visit(r.result)}).catch(e=>{if(alive)report(e.message)});return()=>{alive=false}},[code,api,h.sharing]);
  async function act(data:any){
   lock(true);report('');
   try{const r=await api('hub',data);if(data.action==='applaud')visit(r.result);else {await refresh();if(data.action==='openHouse'&&!data.open&&guest?.self)visit(null)}}
@@ -121,8 +121,13 @@ export function House({s,api,refresh}:Props){
  {!!guest.xi.length&&<p>Сборная мечты · {guest.xi.map((id:string)=>s.collection.kits.find(k=>k.id===id)?.player).join(', ')}</p>}
  <Link prefetch={false} href={'/city?room=home&visit='+encodeURIComponent(code!)}>Войти в комнату друга →</Link>
  <Button disabled={busy||guest.self||guest.liked} onClick={()=>act({action:'applaud',code})}>{guest.self?'Аплодисменты':guest.liked?'Аплодисменты отправлены':'Аплодировать'} · {guest.applause}</Button>
+ {!guest.self&&(guest.comparison?<div className="bv-slip"><b>Личные встречи за сезон</b>
+ {guest.comparison.map((a:any)=><details key={a.kind}><summary>{a.kind==='prediction'?'Счёт':'Фэнтези'} · {a.count?('В '+a.wins+' · Н '+a.draws+' · П '+(a.count-a.wins-a.draws)):'Нет общих результатов'}</summary>
+ {a.last.length>0&&<p>За последние {a.last.length} · вы {a.last.reduce((n:number,g:any)=>n+g.me,0)}, друг {a.last.reduce((n:number,g:any)=>n+g.friend,0)} очков</p>}
+ {a.last.map((g:any)=>{const m=s.matches.find(v=>v.id===g.match);return m?<p key={m.id}>{m.home} — {m.away} · вы {g.me}, друг {g.friend} очков</p>:null})}</details>)}</div>:<p>Для сравнения оба болельщика должны открыть свои комнаты и разрешить сравнение результатов.</p>)}
  <Link href="/fan-zone?tab=friends">Создать дуэль на матч →</Link></>}
  <h2>Моя комната</h2>
+ {url&&<label className="bv-slip"><span><input type="checkbox" disabled={busy} checked={!!h.sharing} onChange={e=>act({action:'sharing',on:e.target.checked})}/> Сравнивать сезон с гостями</span><small>Гости по ссылке с таким же разрешением увидят очки за общие завершённые матчи и фэнтези. Кошелёк и сами прогнозы скрыты.</small></label>}
  {h.displaySigns?.length>0&&<div className="bv-medallions">{h.displaySigns.map((k:string)=><span key={k}>★ {signTitles[k]}</span>)}</div>}
  {url&&<Link href={'/profile?tab=friends&visit='+encodeURIComponent(h.openCode)}>Посмотреть глазами гостя →</Link>}<p>Аплодисменты · {h.applause}. По ссылке видны образ, портрет, выставленный билет и его редкость, уровень, награды, сборная мечты и оформление. Закрытие комнаты отменяет старую ссылку.</p>
  {url&&<><input aria-label="Ссылка на комнату" readOnly value={url} onFocus={e=>e.target.select()}/><Button onClick={async()=>{try{await navigator.clipboard.writeText(url);report('Ссылка скопирована')}catch{report('Выделите ссылку и скопируйте её')}}}>Скопировать ссылку на комнату</Button></>}

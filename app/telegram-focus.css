@@ -236,3 +236,18 @@
 .bv-desk #spotlight{scroll-margin-top:100px}
 .bv-desk #spotlight select{display:block;margin-top:12px;width:100%;min-height:46px;border-radius:12px;padding:8px 14px;color:#ffe5ae;background:#101c32;border:1px solid #b89354;font:inherit;font-size:16px}
 #bv-album,#first-star{scroll-margin-top:96px}
+.telegram-mode .bv-match-tabs {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(21%,84px),1fr));gap:6px}
+.telegram-mode .bv-match-tabs>*{display:grid;place-items:center;padding:9px 3px;font-size:clamp(12px,3.25vw,15px);line-height:1.2;overflow-wrap:anywhere}
+.telegram-mode .bv-stake-link {display:flex;justify-content:center;align-items:center;color:#f8d992;min-height:44px;font-size:14px;font-weight:650;text-decoration:none;padding:4px 10px;line-height:1.3;margin-top:6px}
+.telegram-mode .bv-slip{display:grid;gap:8px;border-radius:16px;padding:15px 16px;border:1px solid #c79c6466;background:linear-gradient(110deg,#142747f2,#0d172adb);box-shadow:inset 4px 0 #922042;color:#fff3dc;margin:10px 0;text-decoration:none;line-height:1.45;overflow-wrap:anywhere;font-size:14px}
+.telegram-mode .bv-slip b{color:#ffdda7;font-size:17px;font-family:Georgia,serif}
+.telegram-mode .bv-slip progress{width:100%;accent-color:#d59c57}
+.telegram-mode .bv-slip small{color:#d8dcec;font-size:13px}
+.telegram-mode .bv-slip a,.telegram-mode .bv-slip summary{min-height:44px;padding:10px 0;color:#f9d497}
+.telegram-mode .tg-wager-section{margin:6px 0;padding:14px;border-radius:18px;border:1px solid #c79c6455}
+.telegram-mode .tg-wager-section .tg-tabs{flex-wrap:wrap}
+.telegram-mode .tg-wager-section .tg-tabs button{flex:auto;padding:10px 7px;min-height:44px}
+@media(max-width:360px){.telegram-mode .bv-match-tabs{grid-template-columns:1fr 1fr}}
+.telegram-mode .tg-wager-section [aria-label="Размер ставки"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.telegram-mode .tg-wager-section [aria-label="Размер ставки"] button{font-size:clamp(11px,3vw,14px);padding:8px 1px;white-space:nowrap}
+@media(max-width:360px){.telegram-mode .tg-wager-section [aria-label="Размер ставки"]{grid-template-columns:repeat(2,minmax(0,1fr))}}

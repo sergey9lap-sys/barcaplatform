@@ -1,5 +1,7 @@
 // Les Corts. Each itinerary is ordered like its five interactions in EuropeanHall.
 // Each stop is [object, x, z, physical clearance, approach and facing angle].
+import {garden} from './gardens.js?v=224'
+import {panot,border} from './modernisme.js?v=1'
 export const districts={
  street:{camera:[-1.6,7.6,.54,-.39,-.11],title:'CARRER DELS CAÇATALENTS',objects:[
  ['office',.8,-5.4,1.5,-.17],['notebook',-3.7,-2.8,1.28,.72],['press',3.6,-.1,1.28,-1.1],['scarf',-3.36,2.5,1.3,1.1],['arrow',3.6,4.3,1.21,-1.54]]},
@@ -34,6 +36,11 @@ export function district(room,data,tools){
    const x=i*dx-(!inside&&!court&&!field||cafe?(j%2)*dx/2:0),y=j*dy;
    c.fillStyle=palette[field?j%2:court||shop?(j+i+2)%2:Number(random()>.5)];
    c.fillRect(x,y,dx-(field?0:1),dy-(field?0:2));
+   if(!lite&&(court||alley||kiosk))panot(c,x,y,dx,dy,court)
+   if(!lite&&cafe){
+    c.fillStyle='#f3ba8121'
+    for(let n=0;n<4;n++)c.fillRect(x+n*21,y+6*n+4,46+13*n,1)
+   }
    if(court||shop){c.fillStyle=court?'#374869':'#643538';c.beginPath();c.moveTo(x-8,y);c.lineTo(x,y-8);c.lineTo(x+8,y);c.lineTo(x,y+8);c.fill()}
   }
   if(field){c.strokeStyle='#fffbe3';c.lineWidth=7;c.strokeRect(153,0,718,541);c.strokeRect(325,0,374,186);c.beginPath();c.arc(512,442,198,.52,Math.PI-.52);c.stroke();c.fillStyle='#fff';c.fillRect(504,437,16,16)}
@@ -43,6 +50,12 @@ export function district(room,data,tools){
    if(tunnel)for(let j=1;j<7;j++){c.strokeStyle='#cca365';c.lineWidth=7;c.beginPath();c.moveTo(463,j*219);c.lineTo(512,j*219-25);c.lineTo(561,j*219);c.stroke()}
   }
   for(let j=0;j<38000;j++){c.fillStyle=random()>.5?'#fff5c41e':'#0e112330';c.fillRect(random()*w,random()*h,2,field?5:2)}
+  if(!field){
+   const inset=shop?320:tunnel||news?278:cafe?137:court?106:80
+   const width=cafe?48:42
+   const palette=court?['#193a52','#eaa76f']:alley?['#392533','#af8871']:cafe?['#311c25','#bd804b']:['#2a3041','#d39e63']
+   for(const x of [inset,w-inset-width])border(c,x,0,width,h,...palette)
+  }
   const shade=c.createLinearGradient(0,0,w,0);
   shade.addColorStop(0,'#0c0828b0');shade.addColorStop(.42,'#301b0b00');shade.addColorStop(1,'#0b092296');c.fillStyle=shade;c.fillRect(0,0,w,h)
  });
@@ -89,11 +102,10 @@ export function district(room,data,tools){
   put(g,new T.TorusGeometry(r,.16,8,30,Math.PI),marble,x,h,z);
   put(g,new T.TorusGeometry(r-.119,.031,6,30,Math.PI),brass,x,h,z+.11)
  }
+ const citrus=garden(tools)
  function orange(g,x,z){
   disk(g,terra,x,.35,z,.38,.7,.53,12);disk(g,brass,x,.68,z,.55,.064);
-  disk(g,wood,x,1.13,z,.067,1.2);
-  for(let i=0;i<7;i++)ball(g,i%3?leaf:pine,x+.38*Math.sin(i),1.93+.18*Math.sin(i*4),z+.38*Math.cos(i),.49,.55,.5);
-  for(let i=0;i<12;i++)ball(g,gold,x+.8*Math.sin(i*2.4),1.92+.27*Math.cos(i*4),z+.8*Math.cos(i*2.4),.08);
+  citrus(g,x,.7,z,1.38,.92,Math.round(x*17));
  }
  function lamps(g,x,z){
   disk(g,black,x,1.49,z,.084,3,.045);
@@ -257,8 +269,25 @@ export function district(room,data,tools){
    case 'cafe':case 'table':
     disk(g,ink,0,.54,0,.21,1.06,.098);disk(g,brass,0,.09,0,.64,.18,.45);disk(g,wood,0,1.08,0,.94,.16);
     for(const x of [-.39,.41]){disk(g,ivory,x,1.19,0,.23,.061);disk(g,ivory,x,1.34,0,.116,.24,.16);disk(g,wood,x,1.46,0,.134,.014);put(g,new T.TorusGeometry(.078,.024,6,12),ivory,x+.153,1.34,0)}
-    if(kind==='cafe'&&!cafe){disk(g,brass,0,1.44,-.52,.037,2.87);disk(g,wine,0,2.8,-.52,1.27,.55,.118,12);disk(g,ivory,0,2.52,-.52,1.27,.082,1.27,12)}
-    else flat(g,paper,0,1.17,.31,.46,.63).rotation.x=-half;
+    disk(g,brass,0,1.086,0,.948,.038)
+      if(!lite){
+       disk(g,teal,0,1.299,-.439,.088,.29,.115)
+       for(const d of [-1,0,1]){
+        const stem=box(g,leaf,d*.063,1.545,-.439,.022,.306,.02);stem.rotation.z=-d*.34
+        ball(g,d?red:gold,d*.109,1.71-Math.abs(d)*.068,-.44,.077,.104,.073)
+       }
+      }
+      if(kind==='cafe'&&!cafe){disk(g,brass,0,1.44,-.52,.037,2.87);disk(g,wine,0,2.8,-.52,1.27,.55,.118,12);disk(g,ivory,0,2.52,-.52,1.27,.082,1.27,12)}
+    else if(cafe&&data.slip){
+     const ticket=paint(384,204,c=>{
+      c.fillStyle='#fae9c4';c.fillRect(0,0,384,204)
+      c.fillStyle='#901a39';c.fillRect(0,0,384,49)
+      c.textAlign='center';c.fillStyle='#fff3d1';c.font='bold 32px Georgia';c.fillText('PENYA  •  1899',192,36)
+      c.fillStyle='#14203a';c.font='bold 32px Arial';c.fillText(data.game,192,101,358)
+      c.fillText(data.slip,192,163,360)
+     })
+     flat(g,ticket,0,1.177,.494,.71,.38).rotation.x=-half
+    }else flat(g,paper,0,1.17,.31,.46,.63).rotation.x=-half;
     break;
    default:
     counter(g,kind==='mics'?blue:wood);

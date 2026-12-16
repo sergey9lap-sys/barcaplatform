@@ -25,14 +25,16 @@ function ping(big=false){
 }
 type Props={s:State;api:(p:string,d?:unknown)=>Promise<any>;refresh:()=>Promise<void>;profile?:boolean};
 export function FanHome({s,api,refresh,profile}:Props){
- const last=s.matches.filter(m=>m.settledAt&&s.entries.some(e=>e.match_id===m.id)).sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff))[0];
+ const last=s.matches.filter(m=>m.settledAt&&(s.entries.some(e=>e.match_id===m.id)||s.wagers.some(w=>w.match_id===m.id))).sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff))[0];
  const h=s.hub||{},[show,open]=useState(false),[choices,set]=useState<string[]>(h.interests||[]),[opts,options]=useState<Record<string,boolean>>({sound:!!h.sound,lite:!!h.lite,haptic:!!h.haptic}),[busy,lock]=useState(false),[error,warn]=useState('');
  const future=s.matches.find(m=>m.id===s.activeMatch&&m.reviewed&&m.status==='upcoming'&&Date.parse(m.kickoff)>s.serverTime);
  const [recent,setRecent]=useState<string[]>([]);
  useEffect(()=>{try{const a=JSON.parse(localStorage.getItem('bv:recent:'+s.user.id)||'[]');setRecent(Array.isArray(a)?a.slice(0,10):[])}catch{setRecent([])}},[s.user.id]);
+ const played=s.matches.filter(m=>m.settledAt&&s.entries.some(e=>e.match_id===m.id)).sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff)).slice(0,6)
  const featured=areas.map(([key,title,url,subtitle])=>{
   const order=(h.interests||[]).indexOf(key);
   let rank=order<0?0:100-order;
+  if(key==='numbers'||key==='play')rank+=played.filter(m=>s.entries.some(e=>e.match_id===m.id&&(key==='numbers'?e.kind==='grade':['prediction','fantasy','lineup'].includes(e.kind)))).length*3
   rank+=recent.reduce((sum,id,i)=>sum+(key===id?10-i:0),0);
   if(key==='play'&&future){
    const count=s.entries.filter(e=>e.match_id===future.id&&['prediction','lineup','fantasy'].includes(e.kind)).length;
@@ -41,11 +43,11 @@ export function FanHome({s,api,refresh,profile}:Props){
    if(count===3){url='/club?tab=stories#films';title='Пока ждём матч';subtitle='Почему нас называют кулес? · Видео'}
   }
   if(key==='collection'){
-   const target=s.collection.kits.find(k=>k.id===s.preferences?.goal&&!s.owned.includes(k.id)),next=s.career.next;
-   if(target){title=target.player||target.name;subtitle=(target.level>s.career.level?'Нужен уровень '+target.level:target.price>s.user.balance?'Не хватает '+(target.price-s.user.balance)+' монет':'Можно забрать')+' · в коллекцию';url='/shop?player='+encodeURIComponent(target.player||target.name);rank+=target.level<=s.career.level&&target.price<=s.user.balance?80:26}
+   const items=[...s.collection.kits,...s.collection.frames,...s.collection.backgrounds].filter(k=>!s.owned.includes(k.id)),target=items.find(k=>k.id===s.preferences?.goal)||items.filter(k=>h.wishes?.includes(k.id)).sort((a,b)=>Math.max(0,a.level-s.career.level)-Math.max(0,b.level-s.career.level)||a.price-b.price)[0],next=s.career.next;
+   if(target){title=target.player||target.name;subtitle=(target.level>s.career.level?'Нужен уровень '+target.level:target.price>s.user.balance?'Не хватает '+(target.price-s.user.balance)+' монет':'Можно забрать')+' · в коллекцию';url=s.collection.kits.some(k=>k.id===target.id)?'/shop?player='+encodeURIComponent(target.player||target.name):'/profile?tab=collection#bv-wishes';rank+=target.level<=s.career.level&&target.price<=s.user.balance?80:26}
    else if(next){url='/shop';subtitle='Ещё '+Math.max(0,next.xp-s.career.xp)+' XP до уровня «'+next.name+'»';rank+=4}
   }
-  if(key==='collection'&&h.free>0&&!s.preferences?.goal&&h.collected.length<82){
+  if(key==='collection'&&h.free>0&&!s.preferences?.goal&&!h.wishes?.length&&h.collected.length<82){
     const nearly=h.sets?.map((e:any,i:number)=>({...e,i})).filter((e:any)=>e.count<e.total).sort((a:any,b:any)=>a.total-a.count-b.total+b.count)[0];
     if(nearly){title=nearly.title;subtitle='Выбрать карточку бесплатно · до серии '+(nearly.total-nearly.count);url='/club?tab=career&series='+nearly.i+'#bv-album';rank+=18}
    }
@@ -60,6 +62,18 @@ export function FanHome({s,api,refresh,profile}:Props){
   }
   return {key,title,url,subtitle,rank}
  }).sort((a,b)=>b.rank-a.rank);
+ const cards=[...featured]
+ if(future){
+  const chosen=s.entries.filter(e=>e.match_id===future.id)
+  if(!chosen.some(e=>e.kind==='fantasy')){
+   let draft:any
+   try{draft=typeof window!=='undefined'&&JSON.parse(localStorage.getItem('bv-draft:'+s.user.id+':'+future.id+':fantasy')||'null')?.data}catch{}
+   if(draft?.ids?.length)cards.unshift({key:'draft',url:'/fantasy?match='+future.id,title:draft.ids.length===3&&!draft.captain?'Назначить капитана':'Продолжить фэнтези',subtitle:draft.ids.length+' из 3 · черновик',rank:160})
+  }
+ }
+ const target=[...s.collection.kits,...s.collection.frames,...s.collection.backgrounds].find(t=>t.id===s.preferences?.goal&&!s.owned.includes(t.id))
+ if(target&&s.user.balance>=target.price&&s.career.level>=target.level)cards.unshift({key:'goal',title:target.player||target.name,url:'/profile?tab=collection',subtitle:'Нужный уровень открыт · хватает монет',rank:170})
+ const top=cards.filter((c,i)=>cards.findIndex(t=>t.url===c.url&&t.title===c.title)===i&&!(c.key==='collection'&&cards.some(t=>t.key==='goal'))).slice(0,2)
  async function save(list:string[]){
   if(busy)return;lock(true);warn('');
   try{await api('hub',{action:'settings',interests:list,...opts});await refresh();set(list);open(false)}catch(e:any){warn(e.message)}finally{lock(false)}
@@ -71,11 +85,11 @@ export function FanHome({s,api,refresh,profile}:Props){
  {recent.length>0&&<p>Часто открываемые темы поднимаются выше. <button type="button" onClick={()=>{try{localStorage.removeItem('bv:recent:'+s.user.id)}catch{}setRecent([])}}>Сбросить историю</button></p>}
  <div className="bv-choice"><button className="bv-yes" disabled={busy} onClick={()=>save(choices)}>{busy?'Сохраняем…':'Сохранить'}</button><button disabled={busy} onClick={()=>{if(!h.interests)void save([]);else{set(h.interests);options({sound:!!h.sound,lite:!!h.lite,haptic:!!h.haptic});open(false)}}}>{h.interests?'Отмена':'Пропустить'}</button></div>{error&&<p role="alert">{error}</p>}</>:<>
  <div className="bv-pair"><small>{profile?'Профиль · 1899':'Моя трибуна'}</small><button onClick={()=>open(true)}>{profile?'Интересы и эффекты':'Настроить'}</button></div>
- {profile?<Link href="/club?tab=career">Моя карьера · {s.career.xp} XP →</Link>:<div className="bv-personal">{featured.slice(0,Math.min(3,h.interests?.length||2)).map(a=><Link key={a.key} href={a.url} prefetch={false}><b>{a.title}</b><span>{a.subtitle}</span><i>→</i></Link>)}
- {h.interests?.length>3&&<details><summary>Другие интересы</summary>{featured.slice(3,h.interests.length).map(a=><Link key={a.key} href={a.url} prefetch={false}>{a.title} →</Link>)}</details>}</div>}
+ {profile?<Link href="/club?tab=career">Моя карьера · {s.career.xp} XP →</Link>:<div className="bv-personal">{top.map(a=><Link key={a.key} href={a.url} prefetch={false}><b>{a.title}</b><span>{a.subtitle}</span><i>→</i></Link>)}
+ {h.interests?.length>2&&<details><summary>Другие интересы</summary>{featured.filter(a=>!top.includes(a)&&h.interests.includes(a.key)).map(a=><Link key={a.key} href={a.url} prefetch={false}>{a.title} →</Link>)}</details>}</div>}
  </>}
  {!profile&&!show&&h.interests?.some((k:string)=>k==='history'||k==='collection')&&<Link href="/profile?tab=souvenirs" prefetch={false}>{h.favoriteFinal?'★ Мой финал · '+h.favoriteFinal:'Моя полка · пять финалов Европы'} · {h.hall?.length??0}/5 →</Link>}
- {!profile&&!show&&last&&!featured.slice(0,Math.min(3,h.interests?.length||2)).some(a=>a.key==='numbers')&&<Link href={'/journey?match='+last.id}>Мои итоги · {last.home} — {last.away} →</Link>}
+ {!profile&&!show&&last&&!top.some(a=>a.key==='numbers')&&<Link href={'/journey?match='+last.id}>Мои итоги · {last.home} — {last.away} →</Link>}
  {!profile&&!show&&<RewardDesk s={s} api={api} refresh={refresh}/>} 
  {!profile&&!show&&!h.eligible&&!h.star&&s.career.level<2&&<p>Счёт, состав и фэнтези на один матч откроют второй уровень и игрока на выбор.</p>}
  </section>

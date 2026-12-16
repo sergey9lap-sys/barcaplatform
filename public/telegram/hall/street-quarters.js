@@ -39,9 +39,7 @@ export function neighbourhood(t){
  }
  function shrub(g,x,z,h=1.6){
   disk(g,mosaic,x,.27,z,.32,.53,.44,8)
-  disk(g,wood,x,h*.45,z,.082,h*.92,.054,6)
-  ball(g,leaf,x,h,z,.59,.71,.56);ball(g,lime,x-.2,h+.38,z+.04,.46,.51,.47)
-  for(let k=0;k<6;k++)ball(g,orange,x+.39*Math.sin(4*k),h-.36+k*.16,z+.42,.082)
+  t.citrus(g,x,.54,z,h-.33,.668,Math.round(x*27))
  }
  const badge=canvas(384,384,(c,w,h)=>{
   c.translate(w/2,h/2)
@@ -72,18 +70,55 @@ export function neighbourhood(t){
   c.textAlign='center';c.fillStyle='#ffeac3';c.font='bold 30px Georgia'
   c.fillText(title,128,300,220);c.font='bold 22px Georgia';c.fillText('·   1899   ·',128,342)
  }))
+ const bays=['#20434f','#20446c','#63283b'].map((base,variant)=>canvas(144,256,(c,w,h)=>{
+  const light=c.createLinearGradient(0,0,0,h)
+  light.addColorStop(0,night&&variant!==1?'#ffaf66':'#8eadbf');light.addColorStop(1,night&&variant!==1?'#d26231':'#2d374e')
+  c.fillStyle=light;c.fillRect(0,0,w,h)
+  c.fillStyle='#171830';c.fillRect(68,0,8,h)
+  for(const y of [64,124,189])c.fillRect(0,y,w,6)
+  for(const d of [0,108]){
+   c.fillStyle=base;c.fillRect(d,0,36,h)
+   c.fillStyle='#ffcf833a';for(let i=0;i<22;i++)c.fillRect(d+4,5+11*i,28,4)
+  }
+  c.strokeStyle='#372535';c.lineWidth=6;c.strokeRect(1,1,w-2,h-2)
+ },true))
  const terrace=group(root,0,0,0)
  function streetWall(g,x,z,w,h,m,yaw=0,skip=()=>false){
   const f=group(g,x,0,z,yaw)
   box(f,m,0,h/2-.42,-.38,w,h+.84,.75)
   box(f,cream,0,h-.11,.02,w+.09,.22,.23)
   t.fixed(box(f,cream,0,.27,-.33,w,.54,.84))
+  if(!lite){
+   box(f,ivory,0,h-.39,.037,w,.087,.148)
+   for(const d of [-1,1])box(f,cream,d*(w/2-.11),h/2,.06,.188,h,.144)
+   if(h>4.4){
+    box(f,cream,0,2.952,.034,w,.094,.24)
+    for(let j=0;j<Math.floor(w/3);j++){
+     const u=-w/2+1.5+3*j
+     box(f,m,u,h+.38,-.62,.38,.83,.44)
+     box(f,cream,u,h+.83,-.62,.51,.12,.58)
+    }
+   }
+  }
   const count=Math.max(1,Math.floor(w/1.6))
   for(let i=0;i<count;i++){
    const u=w*((i+.5)/count-.5)
    if(skip(u))continue
    box(f,glass,u,1.66,.04,.92,1.92,.15)
    box(f,ivory,u,.74,.17,1.15,.13,.31)
+   if(!lite){
+    flat(f,bays[(i+Math.round(h))%3],u,1.66,.121,.91,1.88)
+    box(f,cream,u,2.644,.107,1.12,.12,.27)
+    if(h>4.4){
+     flat(f,bays[(i+1)%3],u,3.72,.191,.89,1.14)
+     for(const y of [3.21,3.62])box(f,iron,u,y,.438,1.19,.04,.038)
+     for(const d of [-2,-1,0,1,2])box(f,iron,u+d*.277,3.41,.436,.025,.427,.035)
+     if(i%3===0){
+      box(f,wine,u,3.52,.45,.57,.16,.19)
+      for(let j=-1;j<2;j++)box(f,leaf,u+j*.181,3.65,.45,.18,j?.17:.24,.172)
+     }
+    }
+   }
    if(h>4.3){
     box(f,iron,u,3.72,.08,.93,1.18,.13)
     box(f,cream,u,3.15,.19,1.19,.13,.33)
@@ -195,6 +230,7 @@ export function neighbourhood(t){
  // Courtyard arcades leave both ends open, with a narrow passage back to the square.
  function yard(x,z,garden){
   const g=group(root,x,height(z),z)
+  const lintel=watch(group(g,0,0,0))
   const colour=garden?blocks:homes[0]
   for(const s of edges){
    const side=group(g,s*5.44,0,0,-s*half)
@@ -224,10 +260,10 @@ export function neighbourhood(t){
     }
     else flat(f,murals[garden?0:1],0,3.12,-.775,2.82,4.83).rotation.y=Math.PI
    }
-   if(s<0)box(g,ivory,0,4.56,s*5.95,5,.42,.51)
-   for(const d of edges)disk(g,cream,d*2.34,2.25,s*5.95,.16,4.5,.15,8)
+   if(s<0)box(lintel,ivory,0,4.56,s*5.95,5,.42,.51)
+   for(const d of edges)disk(watch(group(g,0,0,0)),cream,d*2.34,2.25,s*5.95,.16,4.5,.15,8)
   }
-  flat(g,sign(garden?'PATI DELS TARONGERS':'PLAÇA DE LA FESTA','#153e43'),0,4.57,-5.65,4.29,.78)
+  flat(lintel,sign(garden?'PATI DELS TARONGERS':'PLAÇA DE LA FESTA','#153e43'),0,4.57,-5.65,4.29,.78)
   for(let k=-2;k<=2;k++)for(const d of edges){
    const angle=k*Math.PI/3
    const a=(garden?1.76:2.06)
@@ -239,13 +275,7 @@ export function neighbourhood(t){
    disk(base,mosaic,0,.31,-.35,1.14,.62,1.16,16)
    disk(base,cream,0,.64,-.35,1.22,.12,1.22,16)
    disk(base,leaf,0,.704,-.35,1.04,.04,1.04,16)
-   disk(feature,wood,0,1.71,-.35,.163,2.16,.091,9)
-   for(let k=0;k<7;k++){
-    const a=k*2.4,xx=.75*Math.sin(a),zz=.69*Math.cos(a)-.35
-    ball(feature,k%2?lime:leaf,xx,2.62+k*.155,zz,.87,.94,.91)
-    for(let j=0;j<4;j++)ball(feature,orange,xx+.84*Math.sin(j*half),2.72+k*.16,zz+.91*Math.cos(j*half),.141)
-    ball(feature,orange,xx+.33,3.44+k*.15,zz+.28,.146)
-   }
+   t.citrus(feature,0,.71,-.35,2.4,1.54,7)
   }else{
    // A little raised bandstand, music stands and two chairs.
    disk(base,mosaic,0,.23,-.82,1.41,.46,1.42,12)
@@ -266,10 +296,11 @@ export function neighbourhood(t){
    })
    flat(feature,score,0,1.94,-.304,.69,.47).rotation.x=-.29
    for(let k=-5;k<=5;k++){
+    const lightChain=watch(group(g,0,0,0))
     const y=4.32+.034*k*k
-    box(g,iron,k,y,-2.18,1.07,.029,.044).rotation.z=k*.067
-    ball(g,k%2?light:wine,k,y-.25,-2.18,.19,.27,.19)
-    disk(g,brass,k,y-.54,-2.18,.102,.09,.09,6)
+    box(lightChain,iron,k,y,-2.18,1.07,.029,.044).rotation.z=k*.067
+    ball(lightChain,k%2?light:wine,k,y-.25,-2.18,.19,.27,.19)
+    disk(lightChain,brass,k,y-.54,-2.18,.102,.09,.09,6)
    }
   }
   flat(feature,ao,0,.029,-.51,4.48,4.31).rotation.x=-half
@@ -278,7 +309,7 @@ export function neighbourhood(t){
  for(const p of placards.slice(2))pole(p.x,p.z)
  // Gate markers on the cross streets. The arches point to physical openings.
  for(const [x,z,name] of [[-10,-11,'PATI'],[14,-11,'CARRER DEL REC'],[-13,-29,'CARRER DEL SOL'],[11,-29,'PLAÇA']]){
-  const g=group(root,x,height(z),z)
+  const g=watch(group(root,x,height(z),z))
   for(const s of edges)disk(g,iron,s*2.2,2.38,0,.072,4.76,.056,8)
   box(g,brass,0,4.72,0,4.55,.13,.12)
   flat(g,sign(name,'#752539'),0,4.61,.08,3.37,.71)
@@ -288,6 +319,31 @@ export function neighbourhood(t){
   watch(side)
   const reserved=u=>t.works.some(a=>Math.abs(a.z-z)<1&&Math.abs(a.x-x-u)<2.02)
   streetWall(side,0,0,w,z===-47?3.96:5.87,z===-11?blocks:homes[3],0,reserved)
+  // Set the upper storey back from the artwork. Keep ledges out of the walking and picking planes.
+  if(!lite&&w>4){
+   const attic=group(side,0,z===-47?3.93:5.84,-.44)
+   const h=z===-11?2.17:z===-29?1.85:2.55
+   const n=Math.floor(w/1.72)
+   box(attic,z===-29?blocks:homes[1],0,h*.5,0,w-.28,h,.55)
+   box(attic,cream,0,h,0,w,.16,.89)
+   for(let j=0;j<n;j++){
+    const u=w*((j+.5)/n-.5)
+    box(attic,ivory,u,.94,.31,.99,1.55,.12)
+    flat(attic,bays[(n+j)%3],u,.94,.38,.84,1.4)
+    box(attic,iron,u,.72,.65,1.26,.04,.05)
+    box(attic,cream,u,.22,.51,1.35,.14,.47)
+    for(let k=-2;k<=2;k++)box(attic,iron,u+k*.293,.47,.65,.026,.51,.034)
+   }
+   if(z===-11){
+    const belfry=group(attic,-w*.22,h,-.32)
+    box(belfry,homes[2],0,.64,0,1.53,1.44,1.4)
+    box(belfry,cream,0,1.39,0,1.76,.19,1.68)
+    for(const d of edges)box(belfry,iron,d*.29,.77,.705,.35,.82,.03)
+    disk(belfry,azure,0,1.97,0,1.26,1.13,.13,8)
+    disk(belfry,brass,0,2.71,0,.048,.54,.043,6)
+    ball(belfry,gold,0,2.99,0,.096,.096,.096)
+   }
+  }
   if(x===10.28){
    // Recessed lane walls meet here. Face the corner with a projecting stone pier.
    box(side,blocks,0,1.99,.33,3.12,4.13,.95)

@@ -20,7 +20,7 @@ const exhibits=[
 ];
 interface Look{tone:number;style:number}
 type Place={x:number;z:number;yaw:number};
-interface Engine{art:(i:number)=>void;waypoint:(id:string)=>void;interact:(i:number)=>void;stroll:(d:number)=>void;vantage:(n:number)=>void;turnTicket:(t:unknown)=>void;position:()=>Place;tunnel:()=>void;gallery:(on:boolean,shelf:boolean,showPrint:boolean)=>void;portrait:(target:HTMLCanvasElement)=>void;customize:(look:Look)=>void;inspect:(active:boolean)=>void;dress:(kit?:Collectible)=>void;photo:()=>HTMLCanvasElement;dispose:()=>void;go:(i:number)=>void;resume:()=>void;pause:()=>void;mark:(years:number[])=>void}
+interface Engine{moment:(kind:string,done:()=>void)=>void;follow:(on:boolean)=>void;art:(i:number)=>void;waypoint:(id:string)=>void;interact:(i:number)=>void;stroll:(d:number)=>void;vantage:(n:number)=>void;turnTicket:(t:unknown)=>void;position:()=>Place;tunnel:()=>void;gallery:(on:boolean,shelf:boolean,showPrint:boolean)=>void;spinPortrait:(target:HTMLCanvasElement)=>()=>void;portrait:(target:HTMLCanvasElement,yaw?:number,full?:boolean)=>void;customize:(look:Look)=>void;inspect:(active:boolean)=>void;dress:(kit?:Collectible)=>void;photo:()=>HTMLCanvasElement;dispose:()=>void;go:(i:number)=>void;resume:()=>void;pause:()=>void;mark:(years:number[])=>void}
 import {rooms3D as rooms,roomPath} from './rooms';
 import {calendar,actions,districts} from './calendar';
 import Season from './season';
@@ -65,17 +65,21 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  const [angle,setAngle]=useState(-1)
  const [furniture,layout]=useState<string[]|null>(null)
  const [elapsed,tick]=useState(0)
+ const journey=useRef({offset:0,delay:0})
+ useEffect(()=>{journey.current.offset=s.serverTime-Date.now()},[s.serverTime])
  useEffect(()=>{const start=Date.now();tick(0);const id=setInterval(()=>tick(Date.now()-start),60000);return()=>clearInterval(id)},[s.serverTime])
- const cal=calendar(s.matches,s.serverTime+elapsed)
+ const cal=calendar(s.matches,s.serverTime+elapsed,s.activeMatch)
  const mural=exhibits[Math.floor(s.serverTime/604800000)%5].year
  const portrait=useRef<HTMLCanvasElement>(null);
  const router=useRouter(),canvas=useRef<HTMLCanvasElement>(null),engine=useRef<Engine|null>(null);
- const match=s.matches.find(g=>g.id===s.activeMatch);
- const previous=s.matches.filter(g=>g.status==='finished'&&g.homeScore!=null&&g.awayScore!=null&&Date.parse(g.kickoff)<=s.serverTime).sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff))[0];
+ const match=cal.game,previous=cal.latest;
  const dateKey=(t:number)=>new Date(t).toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'});
- const matchday=!!match&&match.status!=='finished'&&String(match.status)!=='cancelled'&&dateKey(Date.parse(match.kickoff))===dateKey(s.serverTime);
- const afterGame=!!previous&&dateKey(Date.parse(previous.kickoff))===dateKey(s.serverTime)&&(!matchday||match?.id===previous.id);
- const issue=(afterGame?previous:match)||previous;
+ const wager=s.wagers.find(w=>w.match_id===match?.id);
+ const previousPick=s.entries.find(e=>e.match_id===previous?.id&&e.kind==='prediction')?.data;
+ const story={today:cal.today,game:match?.id,matchday:cal.todayGame&&match?.status==='upcoming',away:cal.away,finished:previous?.id,exact:!!previousPick&&previous?.homeScore===previousPick.homeScore&&previous?.awayScore===previousPick.awayScore,score:previous?previous.homeScore+' : '+previous.awayScore:''};
+ const matchday=!!match&&cal.todayGame&&match.status==='upcoming';
+ const afterGame=match?.status==='finished';
+ const issue=match;
  const final=!!issue&&issue.status==='finished'&&issue.homeScore!=null&&issue.awayScore!=null;
  const difference=final?(Number(issue.homeScore)-Number(issue.awayScore))*(issue.home==='Барселона'?1:-1):0;
  const headline=final?(difference>=3?'Крупная победа':difference>0?'Победа «Барсы»':difference===0?'Ничья':'После матча'):matchday?'Сегодня играем':'Ближайший матч';
@@ -98,7 +102,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
   kiosk:[['Выпуск','Мой выпуск','/club?tab=issue'],['Матчи','Календарь','/matches'],['Истории','Архив 1899','/club?tab=stories'],['Плёнка','Взять негатив',':negative'],['Пресса','В редакцию','/city?room=news']],
   news:[['Оценки','Оценить игроков','/ratings'],['Выпуск','Собрать выпуск','/club?tab=issue'],['Проявка','Проявить плёнку',':darkroom'],['Итоги','Рейтинг','/leaderboards'],['Трибуна','На трибуну','/city?room=stadium']],
   courtyard:[['Музей','К витринам музея','/city?hall=1'],['Снимок','Открытка из двора',':photo'],['Память','Заглянуть за стекло',':exhibit'],['Клуб','К болельщикам','/city?room=bar'],['Площадь','К площади','/city?room=plaza']],
-  bar:[['Прогноз','Прогноз и ставки',match?path+'?tab=prediction':path],['Друзья','Встретить друзей','/fan-zone?tab=friends'],['Игры','Игры клуба','/fan-zone?tab=club'],['Итоги','После свистка',':window'],['Двор','К музею','/city?room=courtyard']],
+  bar:[['Ставка','Ставка и прогноз счёта',match?path+'?tab=wager':path],['Друзья','Встретить друзей','/fan-zone?tab=friends'],['Игры','Игры клуба','/fan-zone?tab=club'],['Итоги','После свистка',':window'],['Двор','К музею','/city?room=courtyard']],
   shop:[['Форма','Магазин','/shop'],['Карточки','Моя коллекция','/profile?tab=collection'],['Шарфы','Моя полка','/profile?tab=souvenirs'],['Награды','Карьера','/club?tab=career'],['Домой','В свою комнату','/city?room=home']],
   tunnel:[['Поле','Выйти на поле','/city?room=field'],['Состав','Собрать состав',match?path+'?tab=lineup':path],['Кадр','Сделать открытку',':photo'],['Итоги','После матча',':result'],['Назад','В раздевалку','/city?room=locker']],
   field:[['Матч','Центр матча',path],['Цифры','Статистика',match?path+'?tab=espn':path],['Мозаика','Снять трибуну',':photo'],['Трибуна','К трибуне','/city?room=stadium'],['Тоннель','Обратно в тоннель','/city?room=tunnel']],
@@ -117,9 +121,16 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  function wall(on:boolean,cabinet=false,ticket=false){engine.current?.gallery(on,cabinet,ticket);inspectPrint(ticket);switchWall(cabinet);examine(on);audio.current?.cue(on?'page':'close');if(!on)canvas.current?.focus({preventScroll:true})}
  const [archive,showArchive]=useState(false);
  const [index,setIndex]=useState(-1),[sheet,panel]=useState(false),[ready,show]=useState(false),[error,fail]=useState(false),[cycle,retry]=useState(0);
+ const [performing,perform]=useState(false)
  const [activity,showActivity]=useState('');
  const [finance,setFinance]=useState(''),[trophies,display]=useState<string[]>([]);
  const [seen,mark]=useState<number[]>(s.hub?.hall||[]),[note,report]=useState(''),[saving,setSaving]=useState(false);
+ const [follow,setFollow]=useState(true)
+ const followRef=useRef(true)
+ function changeFollow(value:boolean){
+  followRef.current=value;setFollow(value);engine.current?.follow(value)
+  try{localStorage.setItem(key+':follow',value?'1':'0')}catch{}
+ }
  const [sound,mute]=useState(!!s.hub?.sound),audio=useRef<ReturnType<typeof hallAudio>|null>(null),opened=useRef(-1);
  const [wardrobe,changing]=useState(false),[inspect,zoom]=useState(false),[query,search]=useState(''),[choice,select]=useState('profile');
  const [appearance,changeAppearance]=useState<Look>({tone:0,style:0});
@@ -127,6 +138,8 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  const cast=s.collection.kits.filter(k=>k.kind==='model'&&!k.archived);
  const profile=cast.find(k=>k.id===s.career.kit);
  const kit=choice==='profile'?profile:cast.find(k=>k.id===choice);
+ const [viewpoint,setViewpoint]=useState(0)
+ const captainOn=kit?.id==='kit-raphinha';
  const lite=!!s.hub?.lite,active=exhibits[index],blocked=!!work||angle>=0||gallery||sheet||!!active||wardrobe;
  const settings=useRef({sound,seen,api,refresh,kit,appearance});settings.current={sound,seen,api,refresh,kit,appearance};
  useEffect(()=>{
@@ -137,6 +150,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
    const city=JSON.parse(localStorage.getItem(key)||'null')?.avatar;
    const id=stored||(city&&city!=='fan'?city:'profile');
    if(id==='profile'||id==='fan'||cast.some(k=>k.id===id))select(id);
+   followRef.current=localStorage.getItem(key+':follow')!=='0';setFollow(followRef.current)
    const enabled=localStorage.getItem(key+':hall-sound');
    if(enabled!==null)mute(enabled==='1')
   }catch{}
@@ -144,8 +158,12 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  useEffect(()=>{engine.current?.dress(kit)},[kit?.id]);
  useEffect(()=>{engine.current?.customize(appearance)},[appearance]);
  useEffect(()=>{
-  if(ready&&wardrobe&&portrait.current)engine.current?.portrait(portrait.current)
- },[ready,wardrobe,appearance,kit?.id]);
+  if(ready&&wardrobe&&portrait.current){
+   const frame=captainOn?viewpoint:0
+   engine.current?.portrait(portrait.current,captainOn?[-.12,.64,1.51,-.14,1.47,Math.PI][frame]:.23,frame>=3)
+   if(captainOn)return engine.current?.spinPortrait(portrait.current)
+  }
+ },[ready,wardrobe,appearance,kit?.id,captainOn,viewpoint]);
  function customize(next:Look){
   changeAppearance(next);
   try{localStorage.setItem(key+':hall-avatar',JSON.stringify(next))}catch{}
@@ -206,6 +224,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
      showNear(-1);audio.current?.cue('arrive');
      if(room==='home'&&i===1&&engine.current){wall(true,true);return}
      const url=now.stops[i][2];
+     if(room==='bar'&&i===0){showActivity('table');panel(true);return}
      if(room==='tunnel'&&i===0&&!error&&engine.current){exitPitch();return}
      if(room==='locker'&&i===0){showActivity('season');panel(true);return}
      if(avenue){try{sessionStorage.removeItem(key+':stand')}catch{}}
@@ -220,7 +239,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  }
  useEffect(()=>{
   if(work){engine.current?.pause();if(!artDialog.current?.open)artDialog.current?.showModal();return}
-  if(covered){showActivity('');panel(false);engine.current?.pause();audio.current?.hush()}
+  if(covered){perform(false);setIndex(-1);showActivity('');panel(false);engine.current?.pause();audio.current?.hush()}
   else if(!blocked)engine.current?.resume()
  },[covered,ready,blocked,work]);
  const lineup=s.entries.find(e=>e.match_id===match?.id&&e.kind==="lineup")?.data;
@@ -232,11 +251,15 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  const selectedTicket=s.hub?.book?.tickets.find((t:any)=>t.id===activeTicket);
  const eleven=selection.map(id=>s.players.find(p=>p.id===id)).filter(Boolean);
  const pick=s.entries.find(e=>e.match_id===match?.id&&e.kind==='prediction')?.data;
+
  const score=pick?'Мой прогноз   '+pick.homeScore+' : '+pick.awayScore:'';
  const trio=s.entries.find(e=>e.match_id===match?.id&&e.kind==='fantasy')?.data;
  const fantasy=trio?.ids?.map(id=>({name:s.players.find(p=>p.id===id)?.name.split(" ").pop()||"★",captain:id===trio.captain}));
  useEffect(()=>{if(room==='home'&&!visit&&selectedTicket)engine.current?.turnTicket?.(selectedTicket)},[room,visit,selectedTicket,ready]);
- const gameKey=JSON.stringify([cal.phase,cal.label,cal.parade,mural,furniture,issue?.id,fixture,headline,match?.kickoff,matchday,room==='home'?s.hub?.displaySigns:null])+ (room==='locker'?JSON.stringify([lineup,fantasy]):room==='stadium'?JSON.stringify([match?.id,score,lineup,match?.status]):room==='home'?[onWall.join(','),s.hub?.spotlight,s.hub?.interior,s.career.kit].join(':'):"");
+ const editionKey=avenue?[cal.game?.id,cal.game?.kickoff,cal.game?.status,cal.game?.homeScore,cal.game?.awayScore,
+  cal.latest?.id,cal.latest?.homeScore,cal.latest?.awayScore,cal.latest&&s.serverTime+elapsed-Date.parse(cal.latest.kickoff)<8*3600000,
+  cal.game&&s.serverTime+elapsed>=Date.parse(cal.game.kickoff)-7200000,cal.game&&s.serverTime+elapsed>=Date.parse(cal.game.kickoff)]:null;
+ const gameKey=JSON.stringify([s.user.id,story.finished,story.exact,s.hub?.prizes,cal.away,wager?.stake,wager?.payout,pick?.homeScore,pick?.awayScore,editionKey,cal.phase,cal.label,cal.parade,mural,furniture,issue?.id,fixture,headline,match?.kickoff,matchday,room==='home'?s.hub?.displaySigns:null])+ (room==='locker'?JSON.stringify([lineup,fantasy]):room==='stadium'?JSON.stringify([match?.id,score,lineup,match?.status]):room==='home'?[onWall.join(','),s.hub?.spotlight,s.hub?.interior,s.career.kit].join(':'):"");
  async function stamp(i:number){
   if(saving)return;setSaving(true);report('');
   const year=exhibits[i].year;
@@ -247,6 +270,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
   }catch(e:any){report(e.message)}finally{setSaving(false)}
  }
  function close(cue:'close'|'kit'='close'){
+  perform(false)
   if(opened.current>=0||sheet||wardrobe)audio.current?.cue(cue);
   setAngle(-1);showActivity("");showArchive(false);audio.current?.hush();changing(false);zoom(false);search('');
   panel(false);setIndex(-1);report('');opened.current=-1;engine.current?.resume();canvas.current?.focus({preventScroll:true})
@@ -258,8 +282,8 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
  useEffect(()=>{
   let done=false;
   const broken=()=>{if(!done){show(false);fail(true);examine(false);zoom(false);engine.current?.dispose();engine.current=null}};
-  void Promise.all([import(/* webpackIgnore: true */ assetPath('/telegram/hall/engine.js?v=41')),
-   avenue?import(/* webpackIgnore: true */ assetPath('/telegram/hall/avenue.js?v=28')):stops?import(/* webpackIgnore: true */ assetPath('/telegram/hall/grounds.js?v=32')):null,
+  void Promise.all([import(/* webpackIgnore: true */ assetPath('/telegram/hall/engine.js?v=224')),
+   avenue?import(/* webpackIgnore: true */ assetPath('/telegram/hall/avenue.js?v=224')):stops?import(/* webpackIgnore: true */ assetPath('/telegram/hall/grounds.js?v=224')):null,
    visit&&room==='home'?api('hub',{action:'visit',code:visit}).then(r=>r.result):null,
    room==='office'?api('club').catch(()=>null):null,
    room==='home'&&!visit&&!furniture?api('hub',{action:'city'}).then(r=>r.result.decor).catch(()=>null):null]).then(([m,mod,guest,club,interior])=>{
@@ -286,12 +310,13 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
    const world=avenue?mod.avenue(promenade.map(p=>({...p,short:signNames[p.id]})),origin,cal.phase,streetRow,{
     returning,works:streetArt,onArtNear:setArtNear,onArt:(i:number)=>{togglePlan(false);showArt(i);audio.current?.cue('page')},
     onDoor:(i:number)=>{if(settings.current.sound){audio.current?.cue('page');if(promenade[i].id==='bar')audio.current?.crowd(2015)}},
-    profile:s.user.id,fixture,headline,chart:chart.current,onArea:setArea,onInit:setSwitches,
+    journey:journey.current,profile:s.user.id,story,fixture,headline,calendar:cal,now:s.serverTime+elapsed,chart:chart.current,onArea:setArea,onInit:setSwitches,
     onAction:(i:number,v:number,silent=false)=>{
      setSwitches(prev=>prev.map((n,j)=>i===j?v:n))
      if(!silent&&settings.current.sound)audio.current?.street(i,!!v)
     }
    }):mod?.grounds(room,names.length?names:[{label:'1899',num:'★'}],stops?.map(a=>a[0]),{
+    journey:journey.current,profile:s.user.id,story,now:s.serverTime+elapsed,slip:wager?(wager.settled?'Выплата '+wager.payout:'Ставка '+wager.stake)+' мон.':score,
     hero:room==='home'&&hero?{image:assetPath(hero.image),label:hero.player||hero.name}:undefined,
     score:match?.status==="finished"?match.homeScore+" : "+match.awayScore:score,fantasy,scouts:[...(plan?.deals||[]).filter((d:any)=>d.type==='buy').map((d:any)=>d.name),...rumours],selected:eleven.length,
     budget:planA?planA.room.toFixed(1)+' M €':'PLAN A',kit:resident?.surname||resident?.player||'1899',number:resident?.number||'★',owner:guest?'1899':s.local?'CULER':s.user.name.slice(0,18),
@@ -301,7 +326,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
     keepsakes:room==='home'?Object.fromEntries((s.souvenirs?.items||[]).map(x=>[x.id,assetPath(x.image)])):null,
     calendar:cal,cat:['plaza','alley','courtyard','kiosk','street','training','bar'][Math.floor(s.serverTime/86400000)%7]===room,decor:guest?guest.decor:furniture||interior,mural,matchday,afterGame,issue:fixture,headline,celebrate:afterGame&&difference>0,displaySigns:p?.displaySigns||[]
    });
-   engine.current=m.start(canvas.current,{restore:savedPlace.current,world,lite,look:settings.current.appearance,kit:settings.current.kit,footstep:(soft:boolean,z:number)=>audio.current?.step(soft,room,z),initial:settings.current.seen,meet:()=>{if(!currentRoute.current.covered){audio.current?.cue('page');engine.current?.pause();showActivity('season');panel(true)}},open:arrive,passage:()=>currentRoute.current.enter(roomPath(room==='tunnel'?'field':'tunnel')),leave:()=>showNear(-1),failed:broken});if(currentRoute.current.covered)engine.current?.pause();show(true);if(room==='home'&&peek==='shelf')wall(true,true);else if(ticket&&(showPrint||peek==='print'||peek==='memories'))wall(true,false,true)
+   engine.current=m.start(canvas.current,{restore:savedPlace.current,world,lite,mixer:()=>settings.current.sound?audio.current:null,look:settings.current.appearance,kit:settings.current.kit,footstep:(soft:boolean,z:number)=>audio.current?.step(soft,room,z),initial:settings.current.seen,meet:()=>{if(!currentRoute.current.covered){audio.current?.cue('page');engine.current?.pause();showActivity('season');panel(true)}},open:arrive,passage:()=>currentRoute.current.enter(roomPath(room==='tunnel'?'field':'tunnel')),leave:()=>showNear(-1),failed:broken});engine.current?.follow(followRef.current);if(currentRoute.current.covered)engine.current?.pause();show(true);if(room==='home'&&peek==='shelf')wall(true,true);else if(ticket&&(showPrint||peek==='print'||peek==='memories'))wall(true,false,true)
   }).catch(e=>{console.warn('Museum WebGL',e);broken()});
   return()=>{done=true;savedPlace.current=engine.current?.position?.();engine.current?.dispose();engine.current=null}
  },[cycle,lite,gameKey]);
@@ -349,7 +374,7 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
    {ready&&!blocked&&near>=0&&artNear<0&&stops&&<button className="bv-near" onClick={()=>avenue?go(near):arrive(near)}>{stops[near][1]} →</button>}
    {!room&&ready&&!blocked&&honours.length>0&&<button className="bv-tunnel" onClick={()=>{engine.current?.pause();showActivity("honours");panel(true)}}>★ Трофеи · {honours.length}</button>}
    {ready&&!blocked&&near<0&&room==="locker"&&<button className="bv-tunnel" onClick={()=>{if(sound)prime();engine.current?.tunnel()}}>Через тоннель →</button>}
-   {ready&&!blocked&&!(avenue&&switches[7])&&<button className="hall-kit" aria-label="Выбрать форму" onClick={()=>{engine.current?.pause();report('');changing(true);audio.current?.cue('page')}}><Shirt/><span>{kit?(kit.player||kit.name)+(kit.number?' · '+kit.number:''):'Болельщик'}</span></button>}
+   {ready&&!blocked&&!(avenue&&switches[7])&&<button className="hall-kit" aria-label="Выбрать форму" onClick={()=>{engine.current?.pause();report('');setViewpoint(0);changing(true);audio.current?.cue('page')}}><Shirt/><span>{kit?(kit.player||kit.name)+(kit.number?' · '+kit.number:''):'Болельщик'}</span></button>}
    {ready&&hasPrint&&!blocked&&<button className="hall-kit hall-wall hall-print" onClick={()=>wall(true,false,true)}><Ticket/>Билет</button>}
    {ready&&featuredName&&!blocked&&<button className="hall-kit hall-wall" onClick={()=>wall(true)}><Scan/>Портрет</button>}
    {!ready&&<div className="hall-status" role="status">{error?<><h2>Режим без 3D</h2><p>{visit?'Комната недоступна. Проверьте ссылку или откройте свою комнату.':'Браузер не открыл WebGL. Выберите раздел внизу.'}</p><button onClick={()=>{fail(false);retry(cycle+1)}}>Повторить</button></>:<><small>1899</small><p>Открываем двери…</p></>}</div>}
@@ -366,11 +391,24 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
   </footer>
   {gallery&&<aside className="hall-orbit hall-gallery"><p>{showPrint&&selectedTicket?selectedTicket.home+' '+selectedTicket.h+' — '+selectedTicket.a+' '+selectedTicket.away:showPrint?'Памятный матч':shelf?'Собрано серий · '+trophies.length+' из '+s.hub.sets.length+' · выберите серию':featuredName}</p><div><button autoFocus onClick={()=>wall(false)}>Назад</button>{showPrint&&onWall.length>1&&<button onClick={()=>turnTicket(n=>n+1)}>Далее · {pageTicket%onWall.length+1}/{onWall.length}</button>}{!visit&&(showPrint?<Link href={activeTicket?"/journey?match="+activeTicket:"/club?tab=career#match-prints"}>Итоги матча</Link>:shelf?<Link href="/club?tab=career#bv-album">В альбом</Link>:<Link href={friends+'&wall=1#spotlight'}>Сменить портрет</Link>)}</div></aside>}
   {inspect&&<aside className="hall-orbit"><p>Ведите пальцем влево или вправо</p><button autoFocus onClick={()=>look(false)}>К истории · {active?.year}</button></aside>}
-  {(wardrobe||sheet||active)&&!inspect&&<div data-kind={archive?'archive':wardrobe?'kits':active&&ready&&!stops?'exhibit':'ticket'}  className="hall-veil" onClick={e=>{if(e.target===e.currentTarget)close()}}><article role="dialog" aria-modal="true" key={archive?'archive':'reading'} aria-label={archive?'Архив финала':wardrobe?'Гардероб':stops?title:active?.name||'Мой билет'}>
+  {(wardrobe||sheet||active)&&!inspect&&<div data-kind={archive?'archive':wardrobe?'kits':active&&ready&&!stops?'exhibit':'ticket'}  className="hall-veil" style={performing?{display:"none"}:undefined} onClick={e=>{if(e.target===e.currentTarget)close()}}><article role="dialog" aria-modal="true" key={archive?'archive':'reading'} aria-label={archive?'Архив финала':wardrobe?'Гардероб':stops?title:active?.name||'Мой билет'}>
    <div className="hall-dismiss"><button className="hall-x" autoFocus onClick={()=>archive?history(false):close()} aria-label="Закрыть"><X/></button></div>
-   {activity==='season'?<Season room={origin} s={s} visit={room==='home'?visit:null} api={api} refresh={refresh} go={(url:string)=>{close();enter(url)}} cal={cal} issue={issue} items={exhibits} layout={layout} showBook={saveIssue}
+   {avenue&&sheet&&!activity&&!lite&&<><button aria-pressed={follow} className="hall-action" onClick={()=>changeFollow(!follow)}>Камера · {follow?'Следует за поворотом':'Фиксированная'}</button><p>Проведи вбок вверху экрана, чтобы осмотреться. Дважды коснись мостовой для бега.</p></>}
+   {activity==='season'?<Season perform={ready?(kind:string,done:()=>void)=>{
+     const e=engine.current;if(!e)return
+     perform(true);e.resume();e.moment(kind,()=>{if(engine.current!==e)return;e.pause();done();perform(false)})
+    }:null} room={origin} s={s} visit={room==='home'?visit:null} api={api} refresh={refresh} go={(url:string)=>{close();enter(url)}} cal={cal} issue={issue} items={exhibits} layout={layout} showBook={saveIssue}
     tune={(year:number)=>{if(sound){prime();year?audio.current?.crowd(year):audio.current?.cue('stamp')}}}
-    exitPitch={exitPitch} openWalk={openWalk} wear={choose} vantage={(i:number)=>{panel(false);showActivity('');setAngle(i);engine.current?.vantage(i)}}/>:activity==='honours'?<><small>Музей · Новые экспонаты</small><h2>Трофеи «Барсы»</h2>
+    exitPitch={exitPitch} openWalk={openWalk} wear={choose} vantage={(i:number)=>{panel(false);showActivity('');setAngle(i);engine.current?.vantage(i)}}/>:activity==='table'?<>
+    <small>Клуб болельщиков · у окна</small>
+    <h2>{fixture}</h2>
+    {score&&<p>{score}</p>}
+    {wager&&<p>Ставка · {wager.stake} монет · {wager.labels?.join(' · ')} {wager.settled?' · выплата '+wager.payout:' · принята'}</p>}
+    {match&&<button className="hall-action" onClick={()=>currentRoute.current.enter(path+'?tab=wager')}>{wager?'Моя ставка':match.status==='upcoming'&&!cal.live?'Поставить монеты':'Приём закрыт'}</button>}
+    <button onClick={()=>currentRoute.current.enter(match?path+'?tab=prediction':path)}>Прогноз счёта →</button>
+    {cal.next&&cal.next.id!==match?.id&&<button onClick={()=>currentRoute.current.enter('/matches/'+cal.next!.id+'?tab=wager')}>Следующий матч · {cal.next.home} — {cal.next.away}</button>}
+    <button onClick={()=>close()}>Вернуться к столику</button>
+    </>:activity==='honours'?<><small>Музей · Новые экспонаты</small><h2>Трофеи «Барсы»</h2>
     {honours.map(g=><section className="bv-press-cut" key={g.id}><small>{dateKey(Date.parse(g.kickoff))}</small><h2>★ {g.museumTitle}</h2><p>{g.home} {g.homeScore} – {g.awayScore} {g.away}</p><Link href={'/matches/'+g.id+'?tab=recap'}>К матчу →</Link></section>)}
     <button onClick={()=>close()}>Вернуться в зал</button></>:activity==='pressBook'?<>
     <small>DIARI 1899 · {room==='home'?'Моя комната':'Пресс-служба'}</small>
@@ -390,23 +428,27 @@ function HallScene({s,api,refresh,room,covered,enter,avenue,origin}:HallProps){
     </>}
     <button onClick={()=>close()}>Продолжить прогулку</button>
     </>:activity?<><Activities room={room||'hall'} action={activity} s={s} api={api} player={kit}/><button onClick={()=>close()}>Продолжить прогулку</button></>:stops&&!wardrobe?<><small>1899 · {title}</small>
-    {index>=0?<><h2>{stops[index][1]}</h2>{index===1&&room==='office'&&<p>{finance||'Цифры плана временно недоступны'}</p>}{index===1&&room==='home'&&ready&&<button onClick={()=>{close();wall(true,true)}}>Рассмотреть полку</button>}{index===1&&room==='home'&&<p>{trophies.length?trophies.join(' · '):'Закройте серию клубного альбома и заберите памятную табличку в карьере.'}</p>}{match&&stops[index][2].includes(match.id)&&<p>{match.home} — {match.away}</p>}<Link className="hall-action" prefetch={false} href={stops[index][2].startsWith('/city?')?stops[index][2]:stops[index][2]+(stops[index][2].includes('?')?'&':'?')+'fromCity=1&room='+room}>Перейти →</Link><button onClick={()=>close()}>Продолжить прогулку</button></>:<h2>Куда дальше?</h2>}
+    {index>=0?<><h2>{stops[index][1]}</h2>{index===0&&match&&(room==='bar'||room==='stadium')&&<Link className="hall-action" href={path+'?tab='+(room==='bar'?'prediction':'wager')+'&walk='+room}>{room==='bar'?'Прогноз счёта':wager?'Моя ставка':'Ставка на матч'}</Link>}{index===1&&room==='office'&&<p>{finance||'Цифры плана временно недоступны'}</p>}{index===1&&room==='home'&&ready&&<button onClick={()=>{close();wall(true,true)}}>Рассмотреть полку</button>}{index===1&&room==='home'&&<p>{trophies.length?trophies.join(' · '):'Закройте серию клубного альбома и заберите памятную табличку в карьере.'}</p>}{match&&stops[index][2].includes(match.id)&&<p>{match.home} — {match.away}</p>}<Link className="hall-action" prefetch={false} href={stops[index][2].startsWith('/city?')?stops[index][2]:stops[index][2]+(stops[index][2].includes('?')?'&':'?')+'fromCity=1&room='+room}>Перейти →</Link><button onClick={()=>close()}>Продолжить прогулку</button></>:<h2>Куда дальше?</h2>}
     <RoomLinks room={room} user={s.user.id} game={match} open={showActivity}/></>:archive&&active?<><FinalArchive key={active.year} year={active.year} onSound={()=>audio.current?.cue('stamp')}/>
     <button onClick={()=>{if(!sound){toggle()}audio.current?.crowd(active.year)}}><Volume2/>Трибуны · реконструкция звука</button>
     <button className="hall-action" onClick={()=>history(false)}>Вернуться к кубку</button></>:wardrobe?<><small>Гардероб · {cast.length} образов</small><h2>В чём пойдём?</h2>
-    <p>Выберите форму игрока или одежду тренера для прогулки. Образ в профиле сохранится.</p>
-    <div className="hall-fitting">
-     <canvas className="hall-portrait" ref={portrait} width={320} height={320} aria-label="Мой болельщик крупным планом"/>
+    <p>{captainOn?'Рафинья · 11. Проведи по портрету, чтобы повернуть модель.':'У Рафиньи есть свой 3D-персонаж. У остальных пока можно примерить форму.'} Образ в профиле сохранится.</p>
+    <div className="hall-fitting" data-captain={captainOn}>
+     <canvas className="hall-portrait" ref={portrait} width={320} height={320} aria-label={captainOn?'Рафинья крупным планом':'Мой болельщик крупным планом'}/>
+    {captainOn?<>{[['Лицо','Три четверти'],['Профиль','Спереди'],['Сбоку','Со спины']].map((row,i)=><div className="hall-look" role="group" aria-label="Ракурс" key={i}>
+     {row.map((label,j)=><button key={label} aria-pressed={viewpoint===2*i+j} onClick={()=>setViewpoint(2*i+j)}>{label}</button>)}
+    </div>)}</>:<>
     <div className="hall-look" role="group" aria-label="Причёска болельщика">
      {['Кудри','Короткая','Шапка'].map((label,style)=><button key={label} aria-pressed={appearance.style===style} onClick={()=>customize({...appearance,style})}>{label}</button>)}
     </div>
     <div className="hall-look" role="group" aria-label="Тон кожи">
      {['#e89c6f','#935538','#5b3023','#ffc393'].map((color,tone)=><button key={color} aria-label={'Тон кожи '+(tone+1)} aria-pressed={appearance.tone===tone} onClick={()=>customize({...appearance,tone})}><i style={{background:color}}/></button>)}
-    </div>
+    </div></>}
     </div>
     <input type="search" placeholder="Игрок, тренер или номер" aria-label="Игрок, тренер или номер" value={query} onChange={e=>search(e.target.value)}/>
     {query.trim()===''&&<>
      <button aria-pressed={choice==='profile'} onClick={()=>choose('profile')}>Как в профиле · {profile?.player||'Болельщик'}</button>
+     {cast.some(k=>k.id==='kit-raphinha')&&<button aria-pressed={captainOn} onClick={()=>choose('kit-raphinha')}>Рафинья · 11 · 3D</button>}
      <button aria-pressed={choice==='fan'} onClick={()=>choose('fan')}>Болельщик в шарфе</button></>}
     <div className="hall-kits" tabIndex={0} aria-label="Формы игроков и тренеров">{cast.filter(k=>[k.surname,k.player,k.name,k.number,k.id.slice(4)].join(' ').toLowerCase().includes(query.toLowerCase().trim())).map(k=>
      <button key={k.id} onClick={()=>choose(k.id)} aria-pressed={choice===k.id}>{k.image&&<img loading="lazy" src={assetPath(k.image)} alt=""/>}<span>{k.player||k.name}</span><b>{k.name==='Тренеры'?'Тренер':k.number||'★'}</b></button>)}</div>

@@ -1,3 +1,4 @@
+import {supporterFactory} from './locals.js?v=224'
 // Additional scenery uses the same scene, materials, shadow batch and disposal pool.
 export function season(room,data,{T,art,scene,root,box,flat,disk,ball,tube,put,stone,lit,track,lite,glow,ao,brass,wood,ink,red,blue,light,gold,ivory,black,leaf,paint,sign,photo,cups}){
  const cal=data.calendar||{},pi=Math.PI;
@@ -109,20 +110,13 @@ export function season(room,data,{T,art,scene,root,box,flat,disk,ball,tube,put,s
  }
  if(['bar','plaza','kiosk','street','training','courtyard','alley','office','stadium','locker'].includes(room)){
   const p=cups[{plaza:2,bar:0,street:1,kiosk:0,training:2,courtyard:0,office:0,alley:1,stadium:1,locker:1}[room]];
-  const dir=p.x>0?-1:1,g=space(p.x+dir*.86,p.z+.46,dir*.34);
+  const dir=p.x>0?-1:1,g=space(p.x+dir*.86,p.z+.46,dir*.34,true);
   const welcome=new T.Mesh(track(new T.CylinderGeometry(.38,.42,2,10)),ink);
   welcome.position.set(g.position.x,.96,g.position.z);
   welcome.updateMatrixWorld();data.onHost?.(welcome)
-  const coat=room==='bar'||room==='training'?blue:room==='courtyard'?wood:red;
-  const skin=stone(0xdca079);
-  for(let side of [-1,1]){
-   box(g,ink,side*.119,.394,0,.173,.69,.193);box(g,black,side*.119,.105,.066,.19,.17,.32);
-   ball(g,coat,side*.254,1.075,0,.105,.31,.113).rotation.z=side*.22;ball(g,skin,side*.31,.793,.02,.085,.105,.081)
-  }
-  disk(g,coat,0,1,0,.225,.674,.284,10);ball(g,skin,0,1.59,.01,.217,.265,.227);
-  disk(g,blue,0,1.38,0,.242,.129);box(g,gold,.115,1.18,.253,.129,.45,.05);
-  ball(g,ink,0,1.781,-.02,.241,.142,.238);box(g,ink,0,1.76,.21,.417,.043,.249);
-  for(let x of [-.078,.078])ball(g,black,x,1.62,.223,.021);
+  const greet=supporterFactory(track,lite)(g,'steward',{host:true})
+  greet(0)
+  if(!lite)moving.push(t=>greet(t))
   flat(g,ao,0,.022,0,.99,.85).rotation.x=-pi/2;
  }
  return (t,motion)=>{for(const f of moving)f(motion?t:0)}

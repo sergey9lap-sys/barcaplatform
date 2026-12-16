@@ -41,6 +41,17 @@ export function streetPaint({T,track,lite,lit,phase}){
    c.fillStyle=[['#69677a','#666274','#797582'],['#9f856b','#967966','#81675e'],['#ba7c62','#c68e70','#af7354'],['#dbad82','#cea178','#c19977']][kind][Math.floor(rand()*3)]
    c.fillRect(x+1,y+1,dx-2,dy-2)
    c.fillStyle='#ffe4bb55';c.fillRect(x+1,y+1,dx-2,2)
+   // A worn bevel and branching fissures follow the paving, including on slopes.
+   if(!lite){
+    c.fillStyle='#3c1b2045';c.fillRect(x+1,y+dy-3,dx-2,2);c.fillRect(x+dx-3,y+1,2,dy-3)
+    const u=(i+cols)*13+j*17+kind
+    if(u%5===0){
+     c.strokeStyle='#47261f63';c.lineWidth=1.2
+     c.beginPath();c.moveTo(x+dx*.23,y+1);c.lineTo(x+dx*.28,y+dy*.18)
+     c.lineTo(x+dx*.39,y+dy*.23);c.lineTo(x+dx*.41,y+dy*.34);c.moveTo(x+dx*.28,y+dy*.18)
+     c.lineTo(x+dx*.22,y+dy*.27);c.stroke()
+    }
+   }
    if(kind===2){
     for(const d of [0,1]){
      c.strokeStyle=d?'#603d34a6':'#edba82aa';c.lineWidth=2
@@ -79,6 +90,24 @@ export function streetPaint({T,track,lite,lit,phase}){
    for(let i=0;i<=256;i++){const u=i/256;c.lineTo(u*w,h*(.60+j*.073+.04*Math.sin(16*u+j)+.019*Math.sin(53*u)+rand()*.009))}
    c.lineTo(w,h);c.fill()
   }
+  // A serrated ridge, clustered basilica spires and the communications
+  // mast. Their aspect follows the cylindrical panorama, never the avatar.
+  c.save();c.scale(w/2048,h/1024)
+  c.fillStyle=night?'#292a46':'#6d5869'
+  for(const base of [718,1310]){
+   for(let k=-3;k<=3;k++){
+    const x=base+20*k,y=557+Math.abs(k)*19+(k%2?13:0)
+    c.beginPath();c.moveTo(x-12,732);c.lineTo(x-8,y+52);c.lineTo(x,y);c.lineTo(x+8,y+52);c.lineTo(x+12,732);c.fill()
+    c.fillRect(x-4,y-5,8,9)
+    c.fillStyle=night?'#ffc56a':'#daa282'
+    for(let n=0;n<5;n++)c.fillRect(x-1,y+43+n*13,3,7)
+    c.fillStyle=night?'#292a46':'#6d5869'
+   }
+   c.fillRect(base-2,516,4,69);c.fillRect(base-11,528,22,5)
+  }
+  c.fillRect(1117,478,4,201)
+  for(let j=0;j<6;j++)c.fillRect(1103,550+j*7,32,5)
+  c.restore()
   for(let j=0;j<200;j++){
    const x=rand()*w,y=h*(.67+rand()*.12);c.fillStyle=night?'#1c2137':'#564a60';c.fillRect(x,y,14+rand()*22,h-y)
    for(let k=0;k<8;k++){c.fillStyle=rand()<.28?'#ffd483ad':'#30263f77';c.fillRect(x+k%2*6,y+5+Math.floor(k/2)*8,3,4)}

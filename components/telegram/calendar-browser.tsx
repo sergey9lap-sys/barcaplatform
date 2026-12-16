@@ -2,6 +2,7 @@
 import {MediaImage} from "./media-image";
 import {useState} from "react";
 import {assetPath} from '@/lib/asset-path';
+import {calendar} from './city/calendar';
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {ChevronLeft,ChevronRight,ArrowRight} from "lucide-react";
@@ -10,6 +11,7 @@ import type {State} from "@/lib/telegram/types";
 const dateKey=(s:string)=>new Date(Date.parse(s)+10800000).toISOString().slice(0,10);
 
 export function CalendarBrowser({s}:{s:State}){
+ const {next,live}=calendar(s.matches,s.serverTime,s.activeMatch), top=live||next;
  const router=useRouter();
  const [month,setMonth]=useState(()=>new Date(s.serverTime+10800000).toISOString().slice(0,7));
  const [competition,setCompetition]=useState("all"),[status,setStatus]=useState("all"),[selected,setSelected]=useState("");
@@ -21,6 +23,7 @@ export function CalendarBrowser({s}:{s:State}){
  const label=new Date(Date.UTC(year,number-1,1)).toLocaleDateString('ru',{month:'long',year:'numeric',timeZone:'UTC'});
  return <div className="tg-stack tg-calendar-page">
   <h1>Календарь «Барселоны»</h1>
+  {top&&<Link className="bv-slip" href={'/matches/'+top.id}><small>{live?'Матч-центр':'Ближайший матч'} · {new Date(top.kickoff).toLocaleString('ru',{timeZone:'Europe/Moscow',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} МСК</small><b>{top.home} — {top.away} →</b></Link>}
   <p className="tg-note">Время указано по Москве. Для матчей, ожидающих публикации, дата и время предварительные — уточняем их после объявления расписания.</p>
   <div className="tg-form-grid">
    <label className="tg-field">Турнир<select value={competition} onChange={e=>{setCompetition(e.target.value);setSelected("");}}><option value="all">Все турниры</option>{[...new Set(s.matches.map(m=>m.competition))].map(c=><option key={c}>{c}</option>)}</select></label>

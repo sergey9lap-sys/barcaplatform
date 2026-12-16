@@ -45,7 +45,7 @@ export function hallAudio(){
   src.onended=()=>{if(stand===src)stand=null;src.disconnect();filter.disconnect();env.disconnect()}
  }
  return {
-  ctx,crowd,hush,
+  ctx,out,crowd,hush,
   step(soft:boolean,room='',z=0){
    if(ctx.state!=='running')return;
    left=!left;const f=(left?1.04:.95)+Math.random()*.038;

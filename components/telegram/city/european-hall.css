@@ -82,6 +82,9 @@ body:has(.bv-hall) .tg-save-backdrop{z-index:1200}
 @media(max-height:610px){.bv-hall [data-kind=kits] .hall-kits{overflow:visible;flex:none}.bv-hall [data-kind=kits] article{height:auto}}
 .bv-hall .hall-fitting{display:grid;grid-template-columns:min(26vw,98px) minmax(0,1fr);gap:6px 10px;align-items:center}
 .bv-hall canvas.hall-portrait{grid-row:span 2;aspect-ratio:1;height:auto;border:1px solid #d1a465;border-radius:50% 50% 10px 10px;touch-action:auto;cursor:default}
+.bv-hall .hall-fitting[data-captain=true]{grid-template-columns:min(35vw,150px) minmax(0,1fr)}
+.bv-hall .hall-fitting[data-captain=true] .hall-portrait{grid-row:span 3;width:100%;border-radius:15px;cursor:grab;touch-action:none}
+.bv-hall .hall-fitting[data-captain=true] .hall-portrait:active{cursor:grabbing}
 .bv-hall .hall-fitting .hall-look button{min-width:0;padding:3px 1px;font-size:clamp(10px,3vw,13px)}
 @media(max-width:355px){.bv-hall .hall-fitting{grid-template-columns:70px 1fr;gap:5px}.bv-hall .hall-fitting .hall-look{gap:3px}}
 .bv-hall nav.bv-ports{gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -136,3 +139,5 @@ body:has(.bv-hall) .tg-save-backdrop{z-index:1200}
  .bv-pasteup[open] img{animation:bv-print-in .23s ease-out both}
  @keyframes bv-print-in {from{transform:scale(.92);opacity:.25}}
 }
+
+.sq-season .bv-visit-note{display:grid;gap:10px;padding:16px;margin:16px 0;border-radius:16px;background:#111d34;border:1px solid #b18e584f}.sq-season .bv-visit-note :is(p,button,details){margin:0}.bv-visit-note summary{padding:10px 0;cursor:pointer}.bv-visit-note details button{display:block;width:100%}.bv-visit-note small:last-child{opacity:.75;font-size:12px}

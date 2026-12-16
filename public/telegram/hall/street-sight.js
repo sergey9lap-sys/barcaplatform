@@ -10,7 +10,7 @@ export function streetSight(T,track){
  const footings=new WeakSet()
  function fixed(object){footings.add(object);return object}
  function watch(...groups){
-  const zone={bounds:new T.Box3(),parts:[],live:[],alpha:1,groups}
+  const zone={bounds:new T.Box3(),parts:[],live:[],alpha:1,groups,overStreet:groups.some(g=>g.userData.overStreet)}
   zones.push(zone)
   for(const g of groups)owners.set(g,zone)
   return groups[0]
@@ -57,11 +57,17 @@ export function streetSight(T,track){
   let m=pool.get(zone)
   if(!m){
    m=track(base.clone());m.transparent=true;m.depthWrite=false
+   // Material.clone drops the wind shader. Keep the same phase while fading.
+   m.onBeforeCompile=base.onBeforeCompile
+   m.customProgramCacheKey=base.customProgramCacheKey
    pool.set(zone,m)
   }
   m.opacity=zone.alpha*base.opacity
   return m
  }
+ // At short range, a fascia or garland can fill the view without touching
+ // the line from the player to the camera. Measure its angular size as well.
+ let halfWidth=.5
  function opacity(b,p,c){
   // Test a narrow corridor between the avatar and lens. Full visibility
   // in front of the avatar, behind the lens or above the sight line.
@@ -70,7 +76,9 @@ export function streetSight(T,track){
   // A projecting sign can fill the frame just as the camera passes it.
   // Restore it behind the lens, never while the lens is inside the mesh.
   const distance=b.distanceToPoint(c)
-  const clearance=smooth((distance-.48)/1.22)
+  const horizontal=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)
+  const wide=clamp(horizontal/(2*halfWidth*Math.max(.1,distance)))
+  const clearance=smooth((distance-.61-.56*wide)/.8)
   const t=clamp((b.min.z-p.z)/dz),u=clamp((b.max.z-p.z)/dz)
   const x1=p.x+(c.x-p.x)*t,x2=p.x+(c.x-p.x)*u
   const dx=Math.max(0,b.min.x-Math.max(x1,x2),Math.min(x1,x2)-b.max.x)
@@ -80,7 +88,8 @@ export function streetSight(T,track){
   const bottom=smooth((p.y+2.22+(c.y-p.y-2.22)*u-b.min.y+.16)/.56)
   return Math.min(1-lateral*behind*top*bottom,clearance)
  }
- function update(p,c){
+ function update(p,c,camera){
+  if(camera)halfWidth=Math.max(.25,Math.tan(camera.fov*Math.PI/360)*camera.aspect)
   let changed=false
   for(const zone of zones){
    let a=1
@@ -90,11 +99,16 @@ export function streetSight(T,track){
      if(a===0)break
     }
    }
+   // Once the player has passed under the Gràcia sign, it can cover a
+   // neighbour even when the player's own head still clears the sight line.
+   if(zone.overStreet&&zone.bounds.max.z>p.z){
+    a=Math.min(a,1-smooth((zone.bounds.max.z-p.z)/2.6)*smooth((c.z-zone.bounds.min.z+.6)/.6))
+   }
    // Retain a faint silhouette when the player can walk into the obstacle.
    // Any geometry actually touching the lens must still disappear completely.
    if(a<.12){
     const close=1-smooth((zone.bounds.distanceToPoint(p)-1.65)/2.05)
-    a=Math.max(a,.075*close*smooth((zone.bounds.distanceToPoint(c)-.52)/.88))
+    a=Math.max(a,.075*close*smooth((zone.bounds.distanceToPoint(c)-1.25)/1.02))
    }
    zone.changed=a!==zone.alpha
    if(zone.changed)changed=true

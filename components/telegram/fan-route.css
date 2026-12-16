@@ -117,9 +117,67 @@ body:has(dialog.bv-picker[open]){overflow:hidden}
 .bv-match-compact h2{font:700 21px Georgia;color:#ffebc7;margin:0}
 .bv-match-compact p,.bv-match-compact small{font-size:13px;line-height:1.45;margin:0;color:#eddfcb}
 .tg-platform .bv-fantasy-flow .tg-fantasy-slots{gap:8px;margin-block:10px}
-.tg-platform .bv-fantasy-flow .tg-fantasy-slots button{padding:9px 12px;min-height:68px}
+.tg-platform .bv-fantasy-flow .tg-fantasy-slots>button{
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr);
+  align-items:center;
+  column-gap:14px;
+  padding:9px 12px;
+  min-height:68px;
+}
+/* Keep both picture/AVIF and plain img inside the same grid cell. */
+.tg-platform .bv-fantasy-flow .bv-trio-portrait{
+  position:relative;
+  display:block;
+  width:44px;
+  height:44px;
+  line-height:0;
+}
+.tg-platform .bv-fantasy-flow .tg-fantasy-slots .tg-avatar{
+  display:block;
+  width:44px;
+  height:44px;
+  margin:0;
+  object-position:center;
+}
+.tg-platform .bv-fantasy-flow .tg-fantasy-slots span.tg-avatar{
+  display:grid;
+  place-items:center;
+}
+.tg-platform .bv-fantasy-flow .tg-fantasy-slots>button:not(.is-filled) .bv-trio-portrait::after{
+  content:"+";
+  position:absolute;
+  right:-5px;
+  bottom:-4px;
+  width:18px;
+  height:18px;
+  background:#7e1733;
+  border:1px solid #e7be80;
+  color:#fff3d8;
+  border-radius:50%;
+  font:700 16px/16px Arial,sans-serif;
+  text-align:center;
+}
+.tg-platform .bv-fantasy-flow .bv-trio-label{
+  min-width:0;
+  overflow-wrap:anywhere;
+  text-align:left;
+}
+@media(min-width:761px){
+  @supports(grid-template-rows:subgrid){
+    .tg-platform .bv-fantasy-flow .tg-fantasy-slots{grid-template-rows:auto auto auto;row-gap:0}
+    .tg-platform .bv-fantasy-flow .tg-fantasy-slots>button,
+    .tg-platform .bv-fantasy-flow .bv-trio-label{
+      display:grid;
+      grid-row:1 / -1;
+      grid-template-rows:subgrid;
+      row-gap:0;
+    }
+    .tg-platform .bv-fantasy-flow .bv-trio-portrait{grid-row:1 / -1}
+    .tg-platform .bv-fantasy-flow .bv-trio-label{grid-column:2;align-items:start}
+  }
+}
 .tg-platform .bv-fantasy-flow .bv-trio-save{position:static}
-.tg-platform .bv-fantasy-flow .tg-fantasy-slots .tg-avatar{height:44px;width:44px}
 .tg-platform .bv-fantasy-flow .tg-budget{flex-wrap:wrap;gap:6px}
 .bv-fold summary{cursor:pointer;font-size:14px;color:#f4cd91;padding:12px 0}
 .bv-fold[open]>summary{margin-bottom:10px}
